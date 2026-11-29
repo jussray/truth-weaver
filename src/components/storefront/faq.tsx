@@ -4,7 +4,7 @@ export type FaqItem = { q: string; a: string; link?: { href: string; label: stri
 export const HOME_FAQ: FaqItem[] = [
   {
     q: "What is free on Truth Weaver?",
-    a: "Legal research by location and the legal notice reader are free to use, with no account needed. Paid guides and reports are still being prepared and are not on sale yet.",
+    a: "Legal research by location is free without an account. The Notice Analyzer is free with sign-in. Guides and reports marked not for sale cannot be purchased.",
   },
   {
     q: "Does Truth Weaver give legal advice?",
@@ -37,8 +37,8 @@ export const NOTICE_FAQ: FaqItem[] = [
   },
   {
     q: "Is it free?",
-    a: "Yes, reading a notice is free and does not need an account.",
-    link: { href: "/#legal-research", label: "Start free legal research" },
+    a: "Yes. You can scan and review the extracted text without an account. Sign in to a free account and give consent before sending the notice text for analysis.",
+    link: { href: "/login", label: "Sign in" },
   },
 ];
 

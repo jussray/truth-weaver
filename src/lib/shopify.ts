@@ -1,4 +1,3 @@
-import { toast } from "sonner";
 import { isStorefrontVariantSellable } from "./commerce/storefront-launch-guard";
 import { CLAIM_ATTRIBUTE_KEY, CLAIM_NONCE } from "./commerce/report-catalog";
 
@@ -50,12 +49,6 @@ export async function storefrontApiRequest(query: string, variables: Record<stri
     headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": SHOPIFY_STOREFRONT_TOKEN },
     body: JSON.stringify({ query, variables }),
   });
-  if (response.status === 402) {
-    toast.error("Shopify: Payment required", {
-      description: "Shopify API access requires an active Shopify billing plan. Visit https://admin.shopify.com to upgrade.",
-    });
-    throw new Error("Shopify payment required (402)");
-  }
   if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
   const data = await response.json();
   if (data.errors) throw new Error(`Error calling Shopify: ${data.errors.map((e: { message: string }) => e.message).join(", ")}`);
