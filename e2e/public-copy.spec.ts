@@ -5,7 +5,12 @@ test("home leads to free research, keeps Shop and all eleven areas", async ({ pa
   await expect(page.getByRole("heading", { level: 1, name: /Understand the Law/ })).toBeVisible();
   await expect(page.locator("#top")).not.toContainText(/source-aware|jurisdiction-aware|instant digital access/i);
   await expect(page.locator("[data-legal-areas] article")).toHaveCount(11);
-  await page.getByRole("link", { name: "Start Free Legal Research", exact: true }).click();
+  // The SSR shell is visible before the router and research form finish hydrating.
+  // Use the form's existing readiness contract rather than a fixed sleep or retry.
+  await expect(page.getByTestId("research-law")).toBeEnabled();
+  const startResearch = page.getByRole("link", { name: "Start Free Legal Research", exact: true });
+  await expect(startResearch).toHaveAttribute("href", "/#legal-research");
+  await startResearch.click();
   await expect(page).toHaveURL(/#legal-research$/);
   await expect(page.getByTestId("legal-question")).toBeVisible();
   await expect(page.getByRole("link", { name: "Shop Legal Tools", exact: true }).first()).toHaveAttribute("href", "/shop");
