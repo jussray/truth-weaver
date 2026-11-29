@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement, type ComponentType } from "react";
+import { createElement, Suspense, type ComponentType } from "react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,7 +14,10 @@ const mocks = vi.hoisted(() => ({
 
 // Exercise the real route components, but isolate every external boundary.
 // Never use a merchant session, network request, real product or provider write.
-vi.mock("@tanstack/react-router", () => ({
+// Vite splits route components through the real router's lazyRouteComponent.
+// Preserve the router exports and only intercept route registration.
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@tanstack/react-router")>(),
   createFileRoute: () => (options: unknown) => ({ options }),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -41,7 +44,7 @@ const fixture = {
 
 function mount(route: { options: { component?: unknown } }) {
   const Component = route.options.component as ComponentType;
-  render(createElement(Component));
+  render(createElement(Suspense, { fallback: null }, createElement(Component)));
 }
 
 beforeEach(() => {
