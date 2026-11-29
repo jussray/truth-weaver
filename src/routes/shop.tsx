@@ -58,6 +58,7 @@ function ShopPage() {
     ? Object.values(NOTICE_OFFERS).filter((offer) =>
       !publishedHandles.has(SHOPIFY_HANDLE_BY_OFFER[offer.sku] ?? ""))
     : [];
+  const hasPlannedOffers = preparedResources.length + noticePreviews.length > 0;
   const pill = (active: boolean) =>
     `rounded-full border px-4 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${active ? "border-gold bg-gold/10 text-gold" : "border-parchment/15 text-parchment/70 hover:border-gold/50"}`;
 
@@ -73,8 +74,8 @@ function ShopPage() {
         <div data-testid="shop-intro" className="mt-6 max-w-3xl space-y-3 text-base leading-7 text-parchment/75">
           <p>
             <strong className="text-parchment">What you can use today, for free:</strong> research a legal situation by
-            location, and read a legal notice to see its dates, demands and questions to ask a lawyer. Neither needs an
-            account.
+            location without an account. Sign in to a free account to use the Notice Analyzer for dates, demands, and
+            questions to ask a lawyer.
           </p>
           <p>
             The store is where educational guides, templates, courses and bundles will be listed. Products not marked
@@ -100,14 +101,18 @@ function ShopPage() {
         {q.isLoading ? (
           <p role="status" className="mt-10 text-parchment/60">Loading products…</p>
         ) : q.error ? (
-          <p data-shop-unavailable role="alert" className="mt-10 text-parchment/70">The store couldn't be reached right now. Shopify's catalog connection could not be verified. Please try again shortly.</p>
+          <p data-shop-unavailable role="alert" className="mt-10 text-parchment/70">
+            We couldn’t load the current catalog. {hasPlannedOffers ? "The planned offers below are previews, not current availability." : "Please try again shortly."}
+          </p>
         ) : products.length === 0 ? (
           <div data-shop-unavailable className="mt-10 max-w-2xl rounded-2xl border border-gold/25 bg-forest-deep/60 p-6 leading-7 text-parchment/80">
-            <p className="font-serif text-2xl text-parchment">No products found</p>
+            <p className="font-serif text-2xl text-parchment">No products available to buy</p>
             <p className="mt-2">
-              {category
-                ? `No ${category.label.toLowerCase()} are for sale yet${area ? ` for ${area}` : ""}. We only list items once they are finished and can be delivered.`
-                : "Nothing is listed here yet. Meanwhile you can explore legal areas or try the free legal research tool."}
+              {hasPlannedOffers
+                ? "You can browse the planned offers below. They are previews and cannot be purchased yet."
+                : category
+                  ? `No ${category.label.toLowerCase()} are for sale${area ? ` for ${area}` : ""} right now.`
+                  : "There are no products to buy in this view. You can still explore legal areas or try the free legal research tool."}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <a href="/notice-analyzer" className="rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-ink">Analyze a notice free</a>
