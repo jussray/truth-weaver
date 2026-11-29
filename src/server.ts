@@ -1,5 +1,6 @@
 import "./lib/error-capture";
 
+import { releaseIdentityResponse } from "./lib/release-identity";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { LOVABLE_CALLBACK_PATH, handleLovableOauthCallback } from "./lib/lovable-oauth-callback";
@@ -48,6 +49,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname === "/version") return releaseIdentityResponse(request, env);
       if (new URL(request.url).pathname === LOVABLE_CALLBACK_PATH) return handleLovableOauthCallback(request);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
