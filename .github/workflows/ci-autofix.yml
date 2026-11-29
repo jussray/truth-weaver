@@ -1,0 +1,78 @@
+name: TruthWeaver CI autofix
+
+on:
+  workflow_run:
+    workflows: [verify]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: truthweaver-autofix-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  recover-runner:
+    if: >-
+      github.repository == 'jussray/truth-weaver' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Check out trusted workflow revision, not the failed candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Classify exact failed run and retry only a runner setup failure
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          repo="repos/$GITHUB_REPOSITORY"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+
+          gh api "$repo/actions/runs/$RUN_ID" > "$tmp/run.json"
+          gh api "$repo/actions/runs/$RUN_ID/attempts/1/jobs?per_page=100" > "$tmp/jobs.json"
+          main="$(gh api "$repo/branches/main" --jq '.commit.sha')"
+          node scripts/ci-autofix-plan.mjs "$tmp/run.json" "$tmp/jobs.json" "$main" > "$tmp/plan.json"
+          reason="$(jq -er '.reason' "$tmp/plan.json")"
+          destination="https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+          {
+            echo '### Exact-head CI recovery'
+            echo "- Classification: $reason"
+            echo "- Failed verification: $destination"
+            echo '- Stripe/JussPay checkout, Shopify paid webhook and buyer-bound PDF: not verified by this lane.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$(jq -er '.decision' "$tmp/plan.json")" != retry ]]; then
+            echo 'No retry requested. Triage source and commerce failures in review; do not enable live payments.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # Recheck moving state immediately before the only write.
+          gh api "$repo/actions/runs/$RUN_ID" > "$tmp/run.json"
+          main="$(gh api "$repo/branches/main" --jq '.commit.sha')"
+          job_id="$(node scripts/ci-autofix-plan.mjs "$tmp/run.json" "$tmp/jobs.json" "$main" | jq -r '.retryJobId // empty')"
+          if [[ -z "$job_id" ]]; then
+            echo 'No retry requested: source or attempt moved after classification.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$job_id" =~ ^[1-9][0-9]*$ ]]
+          gh api --method POST "$repo/actions/jobs/$job_id/rerun" --silent
+          echo 'Requested one runner-job retry. Outcome is pending the new verify attempt.' >> "$GITHUB_STEP_SUMMARY"
