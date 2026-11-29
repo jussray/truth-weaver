@@ -29,3 +29,9 @@ describe("Firecrawl runtime adapters", () => {
     expect(result.sources[0]?.url).toBe("https://example.org/law?id=12");
   });
 });
+
+it("rejects non-JSON provider responses before legal candidate discovery", async () => {
+  const response = new Response(JSON.stringify({success:true,data:{web:[]}}),{headers:{"Content-Type":"text/html"}});
+  await expect(searchOfficialDiscovery("housing law (site:example.org)","fixture",async()=>response))
+    .rejects.toThrow("FIRECRAWL_RESPONSE_UNVERIFIED");
+});
