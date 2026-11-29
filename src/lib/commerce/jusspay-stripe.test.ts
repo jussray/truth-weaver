@@ -4,6 +4,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from:
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetAllMocks(); });
 import {
   JUSSPAY_STRIPE_ACCOUNT,
+  validateJussPaySandboxSession,
   readJussPayReportProof,
   verifyStripeWebhookSignature,
 } from "./jusspay-stripe.server";
@@ -91,5 +92,33 @@ describe("central report readiness", () => {
     expect(request).toHaveBeenCalledTimes(1);
     expect(request.mock.calls[0]?.[0]).toBe("https://jusspay.jussco.company/truthweaver/verify-paid");
     expect(request.mock.calls[0]?.[1]).toMatchObject({ method: "POST", redirect: "error", cache: "no-store" });
+  });
+});
+
+describe("isolated JussPay Snapshot checkout response contract", () => {
+  const sample = {
+    schema: "jusspay/truthweaver-sandbox-checkout@v1",
+    sessionId: "cs_test_fixture123",
+    url: "https://checkout.stripe.com/c/pay/cs_test_fixture123#opaque",
+  };
+  it("accepts only a matching test checkout response without contacting a provider", () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(validateJussPaySandboxSession(sample)).toEqual({sessionId: sample.sessionId, url: sample.url});
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+  it("rejects live, wrong-session, cross-origin, credential-bearing and malformed URLs", () => {
+    for (const change of [
+      { schema: "jusspay/truthweaver-paid-proof@v1" },
+      { sessionId: "cs_live_fixture" },
+      { url: "https://checkout.stripe.com/c/pay/cs_test_other" },
+      { url: "https://example.invalid/c/pay/cs_test_fixture123" },
+      { url: "https://user@checkout.stripe.com/c/pay/cs_test_fixture123" },
+      { url: "http://checkout.stripe.com/c/pay/cs_test_fixture123" },
+      { url: "not-a-url" },
+      { url: "https://checkout.stripe.com/c/pay/cs_test_fixture123?redirect=https://example.invalid" },
+      { paid: true },
+    ]) expect(validateJussPaySandboxSession({...sample, ...change})).toBeNull();
+    for (const value of [null, [], {}, "fixture"]) expect(validateJussPaySandboxSession(value)).toBeNull();
   });
 });
