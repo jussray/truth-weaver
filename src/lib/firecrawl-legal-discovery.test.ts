@@ -48,3 +48,20 @@ describe("official legal discovery", () => {
     expect(d.search).not.toHaveBeenCalled();
   });
 });
+
+it("preserves official document IDs and rejects credential-bearing source queries", async () => {
+  const d = deps();
+  d.search.mockResolvedValue({
+    retrievedAt: "2026-11-28T12:00:00.000Z",
+    sources: [
+      {url:"https://www.legis.state.pa.us/document?id=101",title:"First",excerpt:""},
+      {url:"https://www.legis.state.pa.us/document?id=102",title:"Second",excerpt:""},
+      {url:"https://www.legis.state.pa.us/document?token=fixture",title:"Unsafe",excerpt:""},
+    ],
+  });
+  const result = await discoverOfficialLegalCandidates(request,config,d);
+  expect(result.sources.map(source=>source.url)).toEqual([
+    "https://www.legis.state.pa.us/document?id=101",
+    "https://www.legis.state.pa.us/document?id=102",
+  ]);
+});
