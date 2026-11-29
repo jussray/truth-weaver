@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Globe, Landmark, Menu, Search, X } from "lucide-react";
 
@@ -16,6 +16,7 @@ const NAV: { label: string; href: string }[] = [
 ];
 
 export function SiteChrome({ children }: { children: ReactNode }) {
+  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-screen overflow-x-hidden bg-ink text-parchment">
@@ -58,7 +59,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             <a href="/connectors#search" className="rounded-full p-2 text-parchment/75 hover:text-gold" aria-label="Search sources"><Search className="h-5 w-5" /></a>
             <CartDrawer compact />
           </div>
-          <button className="rounded-full p-2 text-parchment lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label="Menu" onClick={() => setOpen((v) => !v)}>
+          <button className="rounded-full p-2 text-parchment lg:hidden" disabled={!hydrated} aria-expanded={open} aria-controls="mobile-nav" aria-label="Menu" onClick={() => setOpen((v) => !v)}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
