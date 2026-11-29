@@ -1,3 +1,4 @@
+import { normalizeCandidateUrl } from "../../tools/firecrawl/source-url.mjs";
 import { z } from "zod";
 import { resolveJurisdictionHint, sourceRegistryForUrl } from "./legal-navigator";
 
@@ -43,17 +44,14 @@ export async function discoverOfficialLegalCandidates(
   const seen = new Set<string>();
   const sources = [];
   for (const candidate of result.sources.slice(0, 100)) {
-    if (typeof candidate.url !== "string" || candidate.url.length > 2048) continue;
-    let url: URL;
-    try { url = new URL(candidate.url); } catch { continue; }
-    if (url.protocol !== "https:" || url.username || url.password || url.port) continue;
-    const registry = sourceRegistryForUrl(url.href);
+    const url = normalizeCandidateUrl(candidate.url);
+    if (!url) continue;
+    const registry = sourceRegistryForUrl(url);
     if (!registry || !jurisdiction.allowedDomains.includes(registry.domain)) continue;
-    url.hash = "";
-    if (seen.has(url.href)) continue;
-    seen.add(url.href);
+    if (seen.has(url)) continue;
+    seen.add(url);
     sources.push({
-      url: url.href,
+      url,
       title: typeof candidate.title === "string" ? candidate.title.slice(0, 300) : "",
       excerpt: typeof candidate.excerpt === "string" ? candidate.excerpt.slice(0, 1000) : "",
       retrievedAt: result.retrievedAt,
