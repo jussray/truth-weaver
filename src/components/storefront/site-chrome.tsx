@@ -32,6 +32,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             <span className="text-parchment/30" aria-hidden>|</span>
             <a href="/connectors#search" className="flex items-center gap-1.5 hover:text-gold" aria-label="Search sources"><Search className="h-4 w-4" aria-hidden /> Search</a>
             <span className="text-parchment/30" aria-hidden>|</span>
+            <a href="/login" className="text-parchment/75 hover:text-gold">Sign in</a>
+            <a href="/signup" className="rounded border border-gold/40 px-3 py-1 text-gold hover:bg-gold/10">Create account</a>
             <a href="/account" className="text-parchment/75 hover:text-gold" aria-label="Your Truth Weaver account">Account</a>
             <CartDrawer />
           </div>
@@ -61,7 +63,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </button>
         </div>
         <nav id="mobile-nav" aria-label="Primary mobile" className={open ? "border-t border-gold/15 px-4 pb-4 lg:hidden" : "hidden"}>
-          {[...NAV, { label: "Source Center", href: "/connectors" }].map((n) => (
+          {[...NAV, { label: "Source Center", href: "/connectors" }, { label: "Sign in", href: "/login" }, { label: "Create account", href: "/signup" }].map((n) => (
             <a key={n.label} href={n.href} onClick={() => setOpen(false)} className="block border-b border-parchment/5 py-3 text-sm text-parchment/85">{n.label}</a>
           ))}
         </nav>
