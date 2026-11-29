@@ -18,7 +18,7 @@ export const Route = createFileRoute("/merchant/products")({
 
 type Pending = { product: MerchantProduct; variant: MerchantVariant; price: string };
 
-function ProductsPage() {
+export function ProductsPage() {
   const [products, setProducts] = useState<MerchantProduct[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -109,7 +109,10 @@ function ProductsPage() {
                         aria-label={`Price for ${p.title} ${v.title}`}
                         inputMode="decimal"
                         value={draft}
-                        onChange={(e) => setDrafts((d) => ({ ...d, [v.id]: e.currentTarget.value }))}
+                        onChange={(e) => {
+                          const value = e.currentTarget.value;
+                          setDrafts((d) => ({ ...d, [v.id]: value }));
+                        }}
                         className="w-28 rounded-md border border-gold/25 bg-ink px-2 py-1.5 text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                       />
                     </label>
