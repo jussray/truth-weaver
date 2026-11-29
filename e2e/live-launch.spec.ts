@@ -54,7 +54,8 @@ test.describe("Truth Weaver live domain (read-only)", () => {
     await expect(catalog).toBeVisible({ timeout: 30_000 });
     if (await page.locator("[data-shop-unavailable]").isVisible()) {
       // An empty catalog is acceptable before launch; a failed API is not.
-      await expect(page.locator("[data-shop-unavailable]")).toContainText("No products found");
+      // The deployed UI may precede the current exact-head copy. Do not accept an API error.
+      await expect(page.locator("[data-shop-unavailable]")).toContainText(/No products found|No products available to buy/);
     }
   });
 

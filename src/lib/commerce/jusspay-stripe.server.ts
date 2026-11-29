@@ -230,3 +230,20 @@ export async function readJussPayReportProof(orderGid: string): Promise<import("
     return evaluateJussPayReportProof(JSON.parse(raw), orderGid);
   } catch { return null; }
 }
+
+/** Pure validator for isolated sandbox contract tests. Never initiates payment. */
+export function validateJussPaySandboxSession(value: unknown): JussPayCheckoutSession | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const data = value as Record<string, unknown>;
+  if (Object.keys(data).length !== 3 ||
+      data["schema"] !== "jusspay/truthweaver-sandbox-checkout@v1" ||
+      typeof data["sessionId"] !== "string" ||
+      !/^cs_test_[A-Za-z0-9_]{1,180}$/.test(data["sessionId"]) ||
+      typeof data["url"] !== "string" || data["url"].length > 4096) return null;
+  try {
+    const url = new URL(data["url"]);
+    if (url.origin !== "https://checkout.stripe.com" || url.username || url.password ||
+        url.search || url.pathname !== "/c/pay/" + data["sessionId"]) return null;
+    return { sessionId: data["sessionId"], url: url.href };
+  } catch { return null; }
+}

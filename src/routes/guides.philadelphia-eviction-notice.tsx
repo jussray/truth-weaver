@@ -249,7 +249,7 @@ function PhiladelphiaEvictionGuidePage() {
               <div>
                 <h3 className="font-serif text-lg font-semibold text-parchment">Need Help Analyzing a Specific Notice?</h3>
                 <p className="mt-1 text-sm leading-6 text-parchment/75">
-                  Upload or scan your written notice in our free in-browser Notice Analyzer to identify stated deadlines, claimed obligations, and potential statutory discrepancies.
+                  Scan your written notice in the browser. With a free account and your consent to send the text for analysis, the Notice Analyzer can flag stated deadlines and demands to check against official sources.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Link to="/notice-analyzer" className={tw.btn}>Open Notice Analyzer</Link>

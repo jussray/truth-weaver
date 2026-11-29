@@ -74,6 +74,7 @@ test("the product option selector has an accessible name", async ({ page }) => {
   await mockProductByHandle(page, multiVariantProduct);
   await page.goto(`/product/${multiVariantProduct.handle}`);
   await expect(page.getByRole("heading", { level: 1, name: multiVariantProduct.title })).toBeVisible(pageLoad);
+  await expect(page.getByTestId("product-text-cover")).toContainText(multiVariantProduct.title);
   const selector = page.getByRole("combobox", { name: "Product option" });
   await expect(selector).toBeVisible();
   await expect(selector.locator("option")).toHaveCount(2);
@@ -87,21 +88,59 @@ test("a product that is not found shows a page heading and a way back to the sho
   await expect(page.getByRole("link", { name: "Back to shop" })).toHaveAttribute("href", "/shop");
 });
 
-test("a Storefront failure shows the same heading after the query gives up", async ({ page }) => {
+test("a Storefront billing failure is not a missing product or a merchant instruction", async ({ page }) => {
+  let recover = false;
   await page.route(apiUrl, async (route) => {
     if (route.request().method() === "OPTIONS") {
       await route.fulfill({ status: 204, headers: corsHeaders });
       return;
     }
     await route.fulfill({
-      status: 500,
+      status: recover ? 200 : 402,
       headers: corsHeaders,
-      body: JSON.stringify({ errors: [{ message: "Store unavailable in test" }] }),
+      body: JSON.stringify(recover
+        ? { data: { product: multiVariantProduct } }
+        : { errors: [{ message: "Store unavailable in test" }] }),
     });
   });
   await page.goto("/product/playwright-unreachable-test-only");
   // The app's QueryClient retries failed queries before it reports the error, so allow for that.
-  await expect(page.getByRole("heading", { level: 1, name: "Product not found", exact: true })).toBeVisible({
+  await expect(page.getByRole("heading", { level: 1, name: "Product is temporarily unavailable" })).toBeVisible({
     timeout: 20_000,
   });
+  await expect(page.getByText(/admin\.shopify\.com|payment required/i)).toHaveCount(0);
+  recover = true;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: multiVariantProduct.title })).toBeVisible(pageLoad);
+});
+
+test("a broken image gets the real-title cover without enabling purchases", async ({ page }) => {
+  const brokenImageUrl = "https://cdn.shopify.com/s/files/test-only-cover.jpg";
+  await page.route(brokenImageUrl, (route) => route.fulfill({ status: 404, body: "Test-only missing image" }));
+  await mockProductByHandle(page, {
+    ...multiVariantProduct,
+    tags: ["launch-hold"],
+    images: { edges: [{ node: { url: brokenImageUrl, altText: "Test-only cover" } }] },
+  });
+  await page.goto(`/product/${multiVariantProduct.handle}`);
+  await expect(page.getByTestId("product-text-cover")).toContainText(multiVariantProduct.title, pageLoad);
+  await expect(page.getByRole("button", { name: /not for sale/i })).toBeDisabled();
+});
+
+test("shop explains the free sign-in requirement and has accessible image-free product links", async ({ page }) => {
+  await page.route(apiUrl, async (route) => {
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: corsHeaders });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      headers: corsHeaders,
+      body: JSON.stringify({ data: { products: { edges: [{ node: multiVariantProduct }] } } }),
+    });
+  });
+  await page.goto("/shop");
+  await expect(page.getByTestId("shop-intro")).toContainText("Sign in to a free account to use the Notice Analyzer");
+  await expect(page.getByRole("link", { name: `View ${multiVariantProduct.title}` })).toBeVisible(pageLoad);
+  await expect(page.locator("[data-product-card]").getByTestId("product-text-cover")).toContainText(multiVariantProduct.title);
 });

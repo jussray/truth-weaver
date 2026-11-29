@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
           featureList: [
             "Free plain-English legal research by location",
             "Official legal source verification registry",
-            "In-browser legal notice reader and deadline finder",
+            "In-browser scanning and free signed-in notice analysis",
             "Secondary legal treatises and law library index",
           ],
           offers: {
