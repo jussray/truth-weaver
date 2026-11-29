@@ -148,7 +148,8 @@ test("shows planned preview prices without enabling a purchase", async ({ page }
   });
   await page.goto("/shop");
   // Cold local Vite runs hydrate the route and its query after the first paint.
-  await expect(page.locator("[data-shop-unavailable]")).toContainText(/No products found|No publicly available Shopify products yet/, { timeout: 15_000 });
+  await expect(page.locator("[data-shop-unavailable]")).toContainText(/No products available to buy/, { timeout: 15_000 });
+  await expect(page.locator("[data-shop-unavailable]")).toContainText("You can browse the planned offers below.");
   const previews = page.getByTestId("notice-offer-preview");
   await expect(previews).toHaveCount(3);
   await expect(previews.nth(0)).toContainText("$10 planned");
@@ -181,7 +182,8 @@ test("Shopify connection errors do not impersonate an empty published catalog", 
     }
   });
   await page.goto("/shop");
-  await expect(page.locator("[data-shop-unavailable]")).toContainText(/Shopify's catalog connection could not be verified|The store couldn't be reached right now/);
+  await expect(page.locator("[data-shop-unavailable]")).toContainText(/couldn.t load the current catalog/i);
+  await expect(page.locator("[data-shop-unavailable]")).toContainText("The planned offers below are previews");
 });
 
 test("shows matching draft resource previews without purchase controls", async ({ page }) => {
