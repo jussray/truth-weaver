@@ -21,7 +21,7 @@ function priceFromAuditState(value: Json | null): string | null {
   return null;
 }
 
-function AuditPage() {
+export function AuditPage() {
   const [rows, setRows] = useState<Rows | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [label, setLabel] = useState("");

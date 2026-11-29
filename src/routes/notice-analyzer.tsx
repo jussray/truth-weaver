@@ -34,7 +34,7 @@ export const Route = createFileRoute("/notice-analyzer")({
     pageHead({
       path: '/notice-analyzer',
       title: 'Legal Notice Analyzer: Understand a Notice | Truth Weaver Counsel',
-      description: 'Got a landlord, court, debt or government notice? Add it to see the dates, demands and questions to ask a lawyer. Check every finding against the original notice and official law.',
+      description: 'Read a landlord, court, debt or government notice. Scan in your browser, then sign in and consent to analyze dates and demands. Check each finding against the original.',
       breadcrumbs: [{ name: "Home", path: "/" }, { name: 'Notice Analyzer', path: '/notice-analyzer' }],
       jsonLd: [
         {
@@ -44,13 +44,13 @@ export const Route = createFileRoute("/notice-analyzer")({
           operatingSystem: "Web",
           isAccessibleForFree: true,
           url: "https://truthweaver.jussco.company/notice-analyzer",
-          description: "Reads landlord, court, debt, or government notices in-browser to identify dates, demands, and questions for a qualified lawyer.",
+          description: "Scans notices in the browser. After free sign-in and consent, the text is sent for analysis of dates, demands, and questions for a qualified lawyer.",
           publisher: { "@id": "https://www.jussco.company/#organization" },
           offers: {
             "@type": "Offer",
             price: "0",
             priceCurrency: "USD",
-            description: "Free in-browser legal notice review",
+            description: "Free legal notice analysis with sign-in",
           },
         },
         faqPageJsonLd(NOTICE_FAQ),
@@ -220,7 +220,7 @@ function NoticeAnalyzerPage() {
               Understand your legal notice.
             </h1>
             <p className="max-w-2xl text-base leading-7 text-parchment/75 sm:text-lg">
-              Review the dates and demands in your notice, see what needs checking, and prepare questions for a qualified lawyer. The sender’s claims are not proof of your legal obligations.
+              Scan your notice in the browser, then sign in to a free account and choose whether to send the text for analysis. Review dates and demands, and prepare questions for a qualified lawyer. The sender’s claims are not proof of your legal obligations.
             </p>
           </div>
 

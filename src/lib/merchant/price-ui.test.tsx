@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { createElement, Suspense, type ComponentType } from "react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { createElement, type ComponentType } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -14,12 +14,6 @@ const mocks = vi.hoisted(() => ({
 
 // Exercise the real route components, but isolate every external boundary.
 // Never use a merchant session, network request, real product or provider write.
-// Vite splits route components through the real router's lazyRouteComponent.
-// Preserve the router exports and only intercept route registration.
-vi.mock("@tanstack/react-router", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@tanstack/react-router")>(),
-  createFileRoute: () => (options: unknown) => ({ options }),
-}));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: mocks.getSession } },
 }));
@@ -31,8 +25,8 @@ vi.mock("@/lib/merchant/portal.functions", () => ({
   createVendorInvite: mocks.createInvite,
 }));
 
-import { Route as ProductsRoute } from "../../routes/merchant.products";
-import { Route as AuditRoute } from "../../routes/merchant.audit-log";
+import { ProductsPage } from "../../routes/merchant.products";
+import { AuditPage } from "../../routes/merchant.audit-log";
 
 const productId = "gid://shopify/Product/123";
 const variantId = "gid://shopify/ProductVariant/456";
@@ -42,9 +36,8 @@ const fixture = {
   error: null,
 };
 
-function mount(route: { options: { component?: unknown } }) {
-  const Component = route.options.component as ComponentType;
-  render(createElement(Suspense, { fallback: null }, createElement(Component)));
+async function mount(Component: ComponentType) {
+  await act(async () => { render(createElement(Component)); });
 }
 
 beforeEach(() => {
@@ -58,7 +51,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 async function openConfirmation() {
-  mount(ProductsRoute);
+  await mount(ProductsPage);
   const input = await screen.findByLabelText("Price for Synthetic fixture Default");
   fireEvent.change(input, { target: { value: "22.00" } });
   fireEvent.click(screen.getByRole("button", { name: "Review change" }));
@@ -110,7 +103,7 @@ describe("merchant price UI — synthetic boundaries only", () => {
         before_state: { price: "20.00" }, requested_state: { price: "22.00" },
         detail: "Price readback 22.00 USD" }];
     });
-    mount(AuditRoute);
+    await mount(AuditPage);
     await waitFor(() => expect(screen.getByTestId("audit-rows").textContent).toContain("Price readback 22.00 USD"));
     expect(screen.getByTestId("audit-rows").textContent).toContain("variant_price");
     expect(mocks.changePrice).not.toHaveBeenCalled();

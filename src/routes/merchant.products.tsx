@@ -18,7 +18,7 @@ export const Route = createFileRoute("/merchant/products")({
 
 type Pending = { product: MerchantProduct; variant: MerchantVariant; price: string };
 
-function ProductsPage() {
+export function ProductsPage() {
   const [products, setProducts] = useState<MerchantProduct[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});

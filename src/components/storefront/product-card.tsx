@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ProductCover } from "@/components/storefront/product-cover";
 import { formatPrice, type ShopifyProduct } from "@/lib/shopify";
 import { isStorefrontVariantSellable } from "@/lib/commerce/storefront-launch-guard";
 import { useCartStore } from "@/stores/cart-store";
@@ -24,8 +25,8 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
 
   return (
     <article data-product-card className="flex flex-col overflow-hidden rounded-2xl border border-gold/20 bg-forest-deep/40">
-      <Link to="/product/$handle" params={{ handle: p.handle }} className="block aspect-[4/3] bg-ink">
-        {img ? <img src={img.url} alt={img.altText ?? p.title} className="h-full w-full object-cover" loading="lazy" /> : null}
+      <Link to="/product/$handle" params={{ handle: p.handle }} aria-label={`View ${p.title}`} className="block aspect-[4/3] bg-ink">
+        <ProductCover title={p.title} image={img} />
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <Link to="/product/$handle" params={{ handle: p.handle }} className="font-serif text-xl text-parchment hover:text-gold">{p.title}</Link>

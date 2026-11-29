@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ProductCover } from "@/components/storefront/product-cover";
 import { RelatedProducts } from "@/components/storefront/related-products";
 import { SiteChrome } from "@/components/storefront/site-chrome";
 import { fetchProductByHandle, formatPrice } from "@/lib/shopify";
@@ -32,7 +33,18 @@ function ProductPage() {
     <SiteChrome>
       <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
         {q.isLoading ? (
-          <p className="text-parchment/60">Loading…</p>
+          <p role="status" className="text-parchment/60">Loading product…</p>
+        ) : q.isError ? (
+          <>
+            <h1 className="font-serif text-4xl text-parchment">Product is temporarily unavailable</h1>
+            <p role="alert" className="mt-4 text-parchment/70">We couldn’t load this product right now. Try again or return to the shop.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <button type="button" disabled={q.isFetching} onClick={() => void q.refetch()} className="rounded-full bg-gold px-5 py-2 text-sm font-bold text-ink disabled:opacity-60">
+                {q.isFetching ? "Trying again…" : "Try again"}
+              </button>
+              <a href="/shop" className="text-gold underline">Back to shop</a>
+            </div>
+          </>
         ) : !p ? (
           <>
             <h1 className="font-serif text-4xl text-parchment">Product not found</h1>
@@ -40,8 +52,8 @@ function ProductPage() {
           </>
         ) : (
           <div className="grid gap-10 md:grid-cols-2">
-            <div className="overflow-hidden rounded-2xl border border-gold/20 bg-ink">
-              {p.images.edges[0] && <img src={p.images.edges[0].node.url} alt={p.images.edges[0].node.altText ?? p.title} className="w-full object-cover" />}
+            <div className="aspect-[4/3] w-full self-start overflow-hidden rounded-2xl border border-gold/20 bg-ink">
+              <ProductCover title={p.title} image={p.images.edges[0]?.node} eager />
             </div>
             <div>
               <h1 className="font-serif text-4xl text-parchment">{p.title}</h1>
