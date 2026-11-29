@@ -14,7 +14,7 @@ test("source registry and legal library are reachable on mobile and desktop", as
 test("account and recovery screens exist without logging anyone in", async ({ page }) => {
   await page.goto("/login", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Create account" })).toBeVisible();
+  await expect(page.locator("#main").getByRole("link", { name: "Create account", exact: true })).toBeVisible();
 
   await page.goto("/signup", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: /Create account|Sign up/i, level: 1 })).toBeVisible();
@@ -49,4 +49,21 @@ test("new legal issue form does not open without a verified auth session", async
   await page.goto("/issues/new", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/\/login(?:\?|$)/, { timeout: 15000 });
   await expect(page.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
+});
+
+test("public account entry is available on desktop and mobile", async ({ page }, testInfo) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  if (testInfo.project.name === "mobile-chromium") {
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    const nav = page.getByRole("navigation", { name: "Primary mobile" });
+    await expect(nav.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", "/login");
+    await expect(nav.getByRole("link", { name: "Create account", exact: true })).toBeVisible();
+    await nav.getByRole("link", { name: "Create account", exact: true }).click();
+  } else {
+    const entry = page.locator('a[href="/signup"]').filter({ hasText: "Create account" });
+    await expect(entry.filter({ visible: true })).toBeVisible();
+    await expect(page.locator('a[href="/login"]').filter({ hasText: "Sign in" }).filter({ visible: true })).toBeVisible();
+    await entry.filter({ visible: true }).click();
+  }
+  await expect(page.getByRole("heading", { name: /Create account|Sign up/i, level: 1 })).toBeVisible();
 });
