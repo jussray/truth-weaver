@@ -54,7 +54,10 @@ test("new legal issue form does not open without a verified auth session", async
 test("public account entry is available on desktop and mobile", async ({ page }, testInfo) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   if (testInfo.project.name === "mobile-chromium") {
-    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    await expect(menu).toBeEnabled();
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
     const nav = page.getByRole("navigation", { name: "Primary mobile" });
     await expect(nav.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", "/login");
     await expect(nav.getByRole("link", { name: "Create account", exact: true })).toBeVisible();
