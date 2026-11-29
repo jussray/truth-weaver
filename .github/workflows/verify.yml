@@ -45,6 +45,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - name: Test exact-head CI recovery classification
+        run: node --test test/ci-autofix-plan.test.mjs
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.4'
