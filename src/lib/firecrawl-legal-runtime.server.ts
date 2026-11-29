@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { searchPublicEvidence } from "../../tools/firecrawl/provider.mjs";
 
 type BudgetOptions = { url: string; serviceKey: string; now?: Date; fetcher?: typeof fetch };
 export async function reserveDailyLegalResearch(options: BudgetOptions): Promise<{ id: string } | null> {
@@ -19,40 +19,9 @@ export async function reserveDailyLegalResearch(options: BudgetOptions): Promise
   } catch { return null; }
 }
 
-const searchResponse = z.object({
-  success: z.literal(true),
-  data: z.object({ web: z.array(z.object({
-    url: z.string().max(2048), title: z.string().optional(), description: z.string().optional(),
-  })).max(100) }),
-});
 export async function searchOfficialDiscovery(query: string, key: string, fetcher: typeof fetch = fetch) {
   if (!key.trim() || !query.trim() || query.length > 500) throw new Error("FIRECRAWL_INVALID_INPUT");
   try {
-    const response = await fetcher("https://api.firecrawl.dev/v2/search", {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(15000),
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({ query, limit: 3, safe: true, sources: [{ type: "web" }], timeout: 12000 }),
-    });
-    if (!response.ok || !response.body) throw new Error();
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let size = 0, text = "";
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        size += value.byteLength;
-        if (size > 131072) { await reader.cancel(); throw new Error(); }
-        text += decoder.decode(value, { stream: true });
-      }
-      text += decoder.decode();
-    } finally { reader.releaseLock(); }
-    const parsed = searchResponse.parse(JSON.parse(text));
-    return {
-      retrievedAt: new Date().toISOString(),
-      sources: parsed.data.web.slice(0, 3).map(item => ({
-        url: item.url, title: (item.title ?? "").slice(0, 300), excerpt: (item.description ?? "").slice(0, 1000),
-      })),
-    };
+    return await searchPublicEvidence({ publicQuery: query, approved: true, limit: 3 }, { enabled: true, apiKey: key }, fetcher);
   } catch { throw new Error("FIRECRAWL_RESPONSE_UNVERIFIED"); }
 }
