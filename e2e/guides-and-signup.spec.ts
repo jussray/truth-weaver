@@ -21,3 +21,21 @@ test("dashboard leads route requires authenticated user and redirects to login",
   await expect(page).toHaveURL(/\/login(?:\?|$)/, { timeout: 15000 });
   await expect(page.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
 });
+
+test.describe("server-rendered account forms before hydration", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const [route, heading] of [["/signup", "Create account"], ["/login", "Sign in"]] as const) {
+    test(`${route} cannot submit before its handlers are ready`, async ({ page }) => {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+      const form = page.locator("form");
+      await expect(form).toHaveAttribute("inert", "");
+      await expect(form).toHaveAttribute("aria-busy", "true");
+      await expect(form.locator('button[type="submit"]')).toBeDisabled();
+      const before = page.url();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(before);
+    });
+  }
+});

@@ -1,6 +1,6 @@
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { CounselPage, StateBox, tw } from "@/components/counsel/page";
 import { LovableSignInButton } from "@/components/auth/lovable-sign-in-button";
@@ -12,27 +12,46 @@ export const Route = createFileRoute("/signup")({
   component: SignupPage,
 });
 
-function SignupPage() {
+export function SignupPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!ready || busy) return;
     setBusy(true);
     setError(null);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/dashboard` },
-    });
-    setBusy(false);
-    if (error) return setError(error.message);
-    if (data.user && data.user.identities?.length === 0) return setError("An account with this email may already exist. Try signing in.");
-    setSent(true);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+      });
+      // Duplicate and unconfirmed accounts receive the same public response.
+      if (error?.code === "email_exists" || error?.code === "user_already_exists") {
+        setSent(true);
+        return;
+      }
+      if (error || !data.user) {
+        setError("Account creation could not complete. Please try again.");
+        return;
+      }
+      if (data.session && data.user.identities?.length !== 0) {
+        await navigate({ to: "/dashboard", replace: true });
+        return;
+      }
+      setSent(true);
+    } catch {
+      setError("Account creation could not complete. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -43,7 +62,7 @@ function SignupPage() {
           <Link to="/login" className={`${tw.ghost} mt-4`}>Go to sign in</Link>
         </div>
       ) : (
-        <form onSubmit={submit} className={`${tw.card} mx-auto max-w-md space-y-4`}>
+        <form inert={!ready} aria-busy={!ready || busy} onSubmit={submit} className={`${tw.card} mx-auto max-w-md space-y-4`}>
           <LovableSignInButton onSignedIn={() => navigate({ to: "/dashboard", replace: true })} />
           <div className="flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-parchment/50">
             <span className="h-px flex-1 bg-parchment/15" />
@@ -59,7 +78,7 @@ function SignupPage() {
             <input className={tw.input} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
           {error && <StateBox kind="error">{error}</StateBox>}
-          <button className={tw.btn} disabled={busy} type="submit">{busy ? "Creating…" : "Create account"}</button>
+          <button className={tw.btn} disabled={!ready || busy} type="submit">{!ready ? "Preparing account form…" : busy ? "Creating…" : "Create account"}</button>
           <p className="text-sm text-parchment/70">Have an account? <Link to="/login" className="text-gold">Sign in</Link></p>
         </form>
       )}
