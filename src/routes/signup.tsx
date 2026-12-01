@@ -12,7 +12,7 @@ export const Route = createFileRoute("/signup")({
   component: SignupPage,
 });
 
-function SignupPage() {
+export function SignupPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,15 +24,31 @@ function SignupPage() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/dashboard` },
-    });
-    setBusy(false);
-    if (error) return setError(error.message);
-    if (data.user && data.user.identities?.length === 0) return setError("An account with this email may already exist. Try signing in.");
-    setSent(true);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+      });
+      // Duplicate and unconfirmed accounts receive the same public response.
+      if (error?.code === "email_exists" || error?.code === "user_already_exists") {
+        setSent(true);
+        return;
+      }
+      if (error || !data.user) {
+        setError("Account creation could not complete. Please try again.");
+        return;
+      }
+      if (data.session && data.user.identities?.length !== 0) {
+        await navigate({ to: "/dashboard", replace: true });
+        return;
+      }
+      setSent(true);
+    } catch {
+      setError("Account creation could not complete. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

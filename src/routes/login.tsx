@@ -16,7 +16,7 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
-function LoginPage() {
+export function LoginPage() {
   const { redirect } = Route.useSearch();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -28,10 +28,18 @@ function LoginPage() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) return setError(error.message);
-    navigate({ to: safeAccountPath(redirect), replace: true });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error || !data.session || !data.user) {
+        setError("Sign in could not complete. Check your details or try again.");
+        return;
+      }
+      await navigate({ to: safeAccountPath(redirect), replace: true });
+    } catch {
+      setError("Sign in could not complete. Check your details or try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
