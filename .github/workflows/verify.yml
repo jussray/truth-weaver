@@ -47,6 +47,8 @@ jobs:
           node-version: '24'
       - name: Test exact-head CI recovery classification
         run: node --test test/ci-autofix-plan.test.mjs
+      - name: Test public host identity readback (offline)
+        run: node --test test/verify-public-host.test.mjs
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.4'
