@@ -4,8 +4,10 @@ import { buildCounselDocument, parseStoredAnalysis, toStoredAnalysis } from "./c
 import { NOTICE_AUTHORITY, type NoticeAnalyzerResult } from "./notice-analyzer";
 
 const result: NoticeAnalyzerResult = {
+  plainWordsExplanation: "Your landlord sent you a paper that says you must pay $1,200 in rent or leave. The paper gives you 10 days.",
   criticalDeadlines: [{ date: "2026-11-01", label: "Pay or vacate", urgency: "critical", evidence: "within 10 days", needsVerification: true }],
   obligations: [{ action: "Pay $1,200 rent", claimedBy: "Landlord LLC", evidence: "Pay $1,200", needsVerification: true }],
+  nextSteps: [{ action: "Check the 10-day period against the official court rules for your area.", timing: "within 10 days", needsVerification: true }],
   questionsForCounsel: ["Is a 10-day notice valid in Philadelphia?"],
   uncertainties: ["Service method unknown"],
   authority: NOTICE_AUTHORITY,

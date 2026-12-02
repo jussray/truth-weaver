@@ -72,10 +72,20 @@ const obligationSchema = z
   })
   .strict();
 
+const nextStepSchema = z
+  .object({
+    action: z.string().trim().min(1).max(500),
+    timing: z.string().trim().max(200).nullable(),
+    needsVerification: z.boolean(),
+  })
+  .strict();
+
 export const noticeAnalyzerModelOutputSchema = z
   .object({
+    plainWordsExplanation: z.string().trim().min(1).max(4000),
     criticalDeadlines: z.array(deadlineSchema).max(20),
     obligations: z.array(obligationSchema).max(20),
+    nextSteps: z.array(nextStepSchema).min(1).max(12),
     questionsForCounsel: z.array(z.string().trim().min(1).max(500)).max(12),
     uncertainties: z.array(z.string().trim().min(1).max(500)).max(12),
   })
@@ -108,11 +118,12 @@ export function parseNoticeAnalyzerModelText(text: string): NoticeAnalyzerModelO
   return noticeAnalyzerModelOutputSchema.parse(parsed);
 }
 
-/** Notice text cannot establish governing law. Force every claimed date and duty to unverified. */
+/** Notice text cannot establish governing law. Force every claimed date, duty, and derived next step to unverified. */
 export function enforceNoticeSourceState(output: NoticeAnalyzerModelOutput): NoticeAnalyzerModelOutput {
   return {
     ...output,
     criticalDeadlines: output.criticalDeadlines.map((item) => ({ ...item, needsVerification: true })),
     obligations: output.obligations.map((item) => ({ ...item, needsVerification: true })),
+    nextSteps: output.nextSteps.map((item) => ({ ...item, needsVerification: true })),
   };
 }

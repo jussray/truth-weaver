@@ -29,7 +29,9 @@ it("rehearses synthetic paid proof through real PDF rendering and owner-only dow
     documentType: "Notice", issuer: "Fixture only", receivedDate: "2026-11-20",
     jurisdictionType: "state", jurisdictionDetail: "Pennsylvania",
   }, {
+    plainWordsExplanation: "This is a fixture paper. It asks about one date, and it does not settle the law.",
     criticalDeadlines: [], obligations: [], questionsForCounsel: ["What is the relevant date?"],
+    nextSteps: [{ action: "Verify the date at an official source before acting.", timing: null, needsVerification: true }],
     uncertainties: ["No law verified."], authority: NOTICE_AUTHORITY,
     generatedAt: clock().toISOString(), model: "synthetic-fixture",
   }, clock());
