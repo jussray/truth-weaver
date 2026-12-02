@@ -726,6 +726,69 @@ export type Database = {
           },
         ]
       }
+      tw_inquiries: {
+        Row: {
+          category: string
+          client_name: string
+          contact_email: string | null
+          contact_phone: string | null
+          converted_issue_id: string | null
+          created_at: string
+          deadline_date: string | null
+          epistemic_status: string
+          id: string
+          jurisdiction: string | null
+          status: string
+          summary: string
+          updated_at: string
+          urgency: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          client_name: string
+          contact_email?: string | null
+          contact_phone?: string | null
+          converted_issue_id?: string | null
+          created_at?: string
+          deadline_date?: string | null
+          epistemic_status?: string
+          id?: string
+          jurisdiction?: string | null
+          status?: string
+          summary: string
+          updated_at?: string
+          urgency?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          client_name?: string
+          contact_email?: string | null
+          contact_phone?: string | null
+          converted_issue_id?: string | null
+          created_at?: string
+          deadline_date?: string | null
+          epistemic_status?: string
+          id?: string
+          jurisdiction?: string | null
+          status?: string
+          summary?: string
+          updated_at?: string
+          urgency?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_inquiries_converted_issue_id_fkey"
+            columns: ["converted_issue_id"]
+            isOneToOne: false
+            referencedRelation: "issues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tw_order_reports: {
         Row: {
           analysis_id: string | null
