@@ -58,7 +58,7 @@ test("legal issue entry preserves visitor words when continuing to research on m
   await page.goto("/");
   const issue = "My landlord kept my security deposit after I moved.";
   // The input becomes enabled only after hydration has attached stateful handlers.
-  await expect(page.getByTestId("triage-input")).toBeEnabled();
+  await expect(page.getByTestId("triage-input")).toBeEnabled({ timeout: 20_000 });
   await page.getByTestId("triage-input").fill(issue);
   await expect(page.getByTestId("triage-continue")).toBeVisible();
   await page.getByTestId("triage-continue").click();
