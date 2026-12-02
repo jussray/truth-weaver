@@ -4,7 +4,7 @@ import { endpoint, observePublicHost } from "../scripts/verify-public-host.mjs";
 
 const version = "12345678-1234-4321-a123-123456789abc";
 const body = { ok: true, service: "truth-weaver", versionId: version };
-const json = (payload, status = 200) => Response.json(payload, { status });
+const json = (payload, status = 200) => Response.json(payload, { status, headers: { "cache-control": "no-store" } });
 
 test("anonymous readback targets only the known public hostname and matches a provider UUID", async () => {
   const result = await observePublicHost(version, async (url, options) => {
@@ -65,4 +65,25 @@ test("an invalid expected version is rejected before making a request", async ()
   let called = false;
   await assert.rejects(() => observePublicHost("git-sha-not-worker-version", async () => { called = true; }), /UUID/);
   assert.equal(called, false);
+});
+
+
+test("a matching identity is not accepted from a cacheable or possibly stale response", async () => {
+  for (const headers of [
+    {},
+    { "cache-control": "public, max-age=60" },
+    { "cache-control": "no-store", age: "45" },
+    { "cache-control": "no-store", age: "unknown" },
+    { "cache-control": "no-store", age: "-1" },
+  ]) {
+    const r = await observePublicHost(version, async () => Response.json(body, { headers }));
+    assert.equal(r.state, "CACHE_POLICY_UNVERIFIED");
+  }
+});
+
+test("a no-store response with zero Age can match the expected version", async () => {
+  const r = await observePublicHost(version, async () => Response.json(body, {
+    headers: { "cache-control": "private, NO-STORE", age: "0" },
+  }));
+  assert.equal(r.state, "LIVE_HOST_MATCHES_EXPECTED_WORKER_VERSION");
 });

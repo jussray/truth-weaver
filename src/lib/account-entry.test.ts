@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeAccountPath } from "./account-entry";
+import { safeAccountPath, verifiedAccountUser } from "./account-entry";
 
 describe("post-login return destination", () => {
   it("keeps intended internal destinations", () => {
@@ -14,5 +14,24 @@ describe("post-login return destination", () => {
   });
   it("rejects normalized double-slash paths", () => {
     expect(safeAccountPath("/a/..//example.invalid")).toBe("/dashboard");
+  });
+});
+
+describe("verified account route entry", () => {
+  const user = { id: "fixture-user" };
+  it("denies entry when auth configuration is missing", async () => {
+    expect(await verifiedAccountUser(() => { throw new Error("missing configuration"); })).toBeNull();
+  });
+  it("denies entry when the provider rejects", async () => {
+    expect(await verifiedAccountUser(async () => { throw new Error("network"); })).toBeNull();
+  });
+  it("rejects a user accompanying a provider error", async () => {
+    expect(await verifiedAccountUser(async () => ({ data: { user }, error: new Error("invalid") }))).toBeNull();
+  });
+  it("denies entry without a user", async () => {
+    expect(await verifiedAccountUser(async () => ({ data: { user: null }, error: null }))).toBeNull();
+  });
+  it("returns only a verified user", async () => {
+    expect(await verifiedAccountUser(async () => ({ data: { user }, error: null }))).toBe(user);
   });
 });

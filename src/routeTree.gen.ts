@@ -22,9 +22,9 @@ import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
-import { Route as AuthenticatedOwnerToolsRouteImport } from './routes/_authenticated/owner-tools'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated/fulfillment'
+import { Route as AuthenticatedOwnerToolsRouteImport } from './routes/_authenticated/owner-tools'
 import { Route as AuthenticatedVendorInviteRouteImport } from './routes/_authenticated/vendor-invite'
 import { Route as GuidesPhiladelphiaEvictionNoticeRouteImport } from './routes/guides.philadelphia-eviction-notice'
 import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
@@ -103,11 +103,6 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedOwnerToolsRoute = AuthenticatedOwnerToolsRouteImport.update({
-  id: '/owner-tools',
-  path: '/owner-tools',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -119,6 +114,11 @@ const AuthenticatedFulfillmentRoute =
     path: '/fulfillment',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOwnerToolsRoute = AuthenticatedOwnerToolsRouteImport.update({
+  id: '/owner-tools',
+  path: '/owner-tools',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVendorInviteRoute =
   AuthenticatedVendorInviteRouteImport.update({
     id: '/vendor-invite',
@@ -203,9 +203,9 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
-  '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
@@ -232,9 +232,9 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
-  '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
@@ -264,9 +264,9 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
-  '/_authenticated/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/_authenticated/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/_authenticated/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
@@ -296,9 +296,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sources'
     | '/account'
-    | '/owner-tools'
     | '/dashboard'
     | '/fulfillment'
+    | '/owner-tools'
     | '/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
@@ -325,9 +325,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sources'
     | '/account'
-    | '/owner-tools'
     | '/dashboard'
     | '/fulfillment'
+    | '/owner-tools'
     | '/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
@@ -356,9 +356,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sources'
     | '/_authenticated/account'
-    | '/_authenticated/owner-tools'
     | '/_authenticated/dashboard'
     | '/_authenticated/fulfillment'
+    | '/_authenticated/owner-tools'
     | '/_authenticated/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
@@ -486,13 +486,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/owner-tools': {
-      id: '/_authenticated/owner-tools'
-      path: '/owner-tools'
-      fullPath: '/owner-tools'
-      preLoaderRoute: typeof AuthenticatedOwnerToolsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -505,6 +498,13 @@ declare module '@tanstack/react-router' {
       path: '/fulfillment'
       fullPath: '/fulfillment'
       preLoaderRoute: typeof AuthenticatedFulfillmentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/owner-tools': {
+      id: '/_authenticated/owner-tools'
+      path: '/owner-tools'
+      fullPath: '/owner-tools'
+      preLoaderRoute: typeof AuthenticatedOwnerToolsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/vendor-invite': {
@@ -617,9 +617,9 @@ const AuthenticatedDashboardRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
-  AuthenticatedOwnerToolsRoute: typeof AuthenticatedOwnerToolsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
   AuthenticatedFulfillmentRoute: typeof AuthenticatedFulfillmentRoute
+  AuthenticatedOwnerToolsRoute: typeof AuthenticatedOwnerToolsRoute
   AuthenticatedVendorInviteRoute: typeof AuthenticatedVendorInviteRoute
   AuthenticatedIssuesIssueIdRoute: typeof AuthenticatedIssuesIssueIdRoute
   AuthenticatedIssuesNewRoute: typeof AuthenticatedIssuesNewRoute
@@ -627,9 +627,9 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
-  AuthenticatedOwnerToolsRoute: AuthenticatedOwnerToolsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
   AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRoute,
+  AuthenticatedOwnerToolsRoute: AuthenticatedOwnerToolsRoute,
   AuthenticatedVendorInviteRoute: AuthenticatedVendorInviteRoute,
   AuthenticatedIssuesIssueIdRoute: AuthenticatedIssuesIssueIdRoute,
   AuthenticatedIssuesNewRoute: AuthenticatedIssuesNewRoute,

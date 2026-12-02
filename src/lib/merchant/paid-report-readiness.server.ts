@@ -48,9 +48,56 @@ export type PaidReportReadiness = {
       priceUsd: number;
       variantPinned: boolean;
       deliverableReady: boolean;
+      blockers: string[];
     }>;
   };
 };
+
+/**
+ * The named preconditions an offer's deliverable readiness is computed from.
+ * Shared preconditions are probed once per evaluation; `offer-variant-pinned`
+ * is per offer. Stripe is deliberately absent: it is reported but does not
+ * gate this catalog's Shopify-proof-based delivery path.
+ */
+export type OfferReadinessPreconditions = {
+  shopifyClientId: boolean;
+  shopifyClientSecret: boolean;
+  shopifyWebhookSecret: boolean;
+  shopifyStoreDomain: boolean;
+  savedAnalysesTable: boolean;
+  purchaseClaimsTable: boolean;
+  orderReportsTable: boolean;
+  privateReportBucket: boolean;
+};
+
+export type OfferReadiness = {
+  deliverableReady: boolean;
+  blockers: string[];
+};
+
+/**
+ * Single derivation site for per-offer deliverable readiness. Fail closed:
+ * every failed precondition is named in `blockers`; readiness is true only
+ * when no precondition fails.
+ */
+export function computeOfferReadiness(
+  pre: OfferReadinessPreconditions,
+  offer: { variantGid: string | null },
+): OfferReadiness {
+  const checks: ReadonlyArray<readonly [string, boolean]> = [
+    ["shopify-client-id", pre.shopifyClientId],
+    ["shopify-client-secret", pre.shopifyClientSecret],
+    ["shopify-webhook-secret", pre.shopifyWebhookSecret],
+    ["shopify-store-domain", pre.shopifyStoreDomain],
+    ["saved-analyses-table", pre.savedAnalysesTable],
+    ["purchase-claims-table", pre.purchaseClaimsTable],
+    ["order-reports-table", pre.orderReportsTable],
+    ["private-report-bucket", pre.privateReportBucket],
+    ["offer-variant-pinned", offer.variantGid !== null],
+  ];
+  const blockers = checks.filter(([, passed]) => !passed).map(([name]) => name);
+  return { deliverableReady: blockers.length === 0, blockers };
+}
 
 /** Failed database probes do not prove a table is readable. */
 export function readinessTableProbeSucceeded(error: { code?: string } | null): boolean {
@@ -128,21 +175,38 @@ export async function getPaidReportReadiness(): Promise<PaidReportReadiness> {
         ? "incomplete"
         : "missing";
 
-  const offers = Object.values(REPORT_OFFERS).map((offer) => ({
-    key: offer.key,
-    sku: offer.sku,
-    label: offer.label,
-    priceUsd: offer.priceUsd,
-    variantPinned: offer.variantGid !== null,
-    deliverableReady: false,
-  }));
+  const preconditions: OfferReadinessPreconditions = {
+    shopifyClientId,
+    shopifyClientSecret,
+    shopifyWebhookSecret,
+    shopifyStoreDomain: shopifyDomain,
+    savedAnalysesTable: savedAnalysesOk,
+    purchaseClaimsTable: purchaseClaimsOk,
+    orderReportsTable: orderReportsOk,
+    privateReportBucket: privateBucketOk,
+  };
+
+  const offers = Object.values(REPORT_OFFERS).map((offer) => {
+    const { deliverableReady, blockers } = computeOfferReadiness(preconditions, offer);
+    return {
+      key: offer.key,
+      sku: offer.sku,
+      label: offer.label,
+      priceUsd: offer.priceUsd,
+      variantPinned: offer.variantGid !== null,
+      deliverableReady,
+      blockers,
+    };
+  });
 
   const isReady =
     shopifyStatus === "configured" &&
     supabaseStatus === "configured";
 
-  const launchHoldReason = !isReady
-    ? "Launch hold active: Production Shopify credentials and Supabase private storage tables must be verified before releasing live paid reports."
+  const failingPreconditions = [...new Set(offers.flatMap((offer) => offer.blockers))];
+
+  const launchHoldReason = failingPreconditions.length > 0
+    ? `Launch hold active: unmet preconditions — ${failingPreconditions.join(", ")}.`
     : null;
 
   return {

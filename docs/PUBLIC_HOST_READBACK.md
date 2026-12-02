@@ -4,6 +4,8 @@ A GitHub merge, a Vercel branch preview, Lovable editor metadata, and an active
 Cloudflare Worker deployment are different pieces of evidence. Do not treat
 one as a customer-facing release receipt.
 
+A matching public version response also requires an explicit `Cache-Control: no-store` directive and an absent or zero `Age` header. Otherwise the verifier reports `CACHE_POLICY_UNVERIFIED` rather than counting a possibly cached response as release evidence. These headers are necessary checks, not independent proof of deployment freshness.
+
 From a network that can reach the canonical host, take the active version UUID
 from the Cloudflare deployment record for the TruthWeaver Worker and run:
 
