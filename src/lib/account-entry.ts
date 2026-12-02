@@ -21,3 +21,13 @@ export function safeAccountPath(path?: string): string {
     return FALLBACK;
   }
 }
+
+/** A failed auth read never grants entry to a protected route. */
+export async function verifiedAccountUser<T>(read: () => Promise<{ data: { user: T | null }; error: unknown }>): Promise<T | null> {
+  try {
+    const { data, error } = await read();
+    return error || !data?.user ? null : data.user;
+  } catch {
+    return null;
+  }
+}
