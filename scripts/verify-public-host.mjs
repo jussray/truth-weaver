@@ -71,6 +71,11 @@ export async function observePublicHost(expectedWorkerVersion, fetcher = fetch) 
       typeof payload.versionId !== "string" || !uuid.test(payload.versionId)) {
     return receipt("INVALID_IDENTITY_RESPONSE");
   }
+  const cachePolicy = response.headers.get("cache-control")?.split(",").map((value) => value.trim().toLowerCase()) ?? [];
+  const age = response.headers.get("age");
+  if (!cachePolicy.includes("no-store") || (age !== null && !/^0+$/.test(age.trim()))) {
+    return receipt("CACHE_POLICY_UNVERIFIED");
+  }
   return receipt(payload.versionId.toLowerCase() === expectedWorkerVersion.toLowerCase()
     ? "LIVE_HOST_MATCHES_EXPECTED_WORKER_VERSION"
     : "LIVE_HOST_WORKER_VERSION_MISMATCH");
