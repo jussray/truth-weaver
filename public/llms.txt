@@ -15,5 +15,5 @@ Truth Weaver Counsel is a free reference web application that helps people under
 ## Core Operational Truths & Disclaimers
 - **Not Legal Advice**: Truth Weaver Counsel is not a law firm. Users must consult a qualified attorney in their jurisdiction for legal counsel.
 - **Verification Requirement**: A finding is only treated as verified law when an official government website, citation, and active date check out; otherwise it is marked unverified.
-- **Free Access**: Location-based legal research and in-browser scanning are free without an account. Notice text analysis is free and requires sign-in and consent to send the text to the server.
+- **Free Access**: Location-based legal research is free with a free account. In-browser scanning is free without an account. Notice text analysis is free and requires sign-in and consent to send the text to the server.
 - **Privacy**: Scanned notices are read locally in the user's browser; raw notice text is not retained in user accounts.

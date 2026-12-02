@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
   AlertTriangle,
+  BookOpenText,
   Clock3,
   FileSearch,
   ListChecks,
+  ListOrdered,
   LoaderCircle,
   MessagesSquare,
   ShieldCheck,
@@ -220,7 +222,7 @@ function NoticeAnalyzerPage() {
               Understand your legal notice.
             </h1>
             <p className="max-w-2xl text-base leading-7 text-parchment/75 sm:text-lg">
-              Scan your notice in the browser, then sign in to a free account and choose whether to send the text for analysis. Review dates and demands, and prepare questions for a qualified lawyer. The sender’s claims are not proof of your legal obligations.
+              Scan your notice in the browser, then sign in to a free account and choose whether to send the text for analysis. Get the paper explained in plain words, review dates and demands, see your next steps, and prepare questions for a qualified lawyer. The sender’s claims are not proof of your legal obligations.
             </p>
           </div>
 
@@ -420,8 +422,10 @@ function EmptyResult() {
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {[
+          [BookOpenText, "In plain words", "The whole paper explained in everyday words"],
           [Clock3, "Critical dates", "Stated dates and response windows"],
           [ListChecks, "Demands", "Actions the sender claims are required"],
+          [ListOrdered, "Your next steps", "What to do, in order, and what to verify"],
           [MessagesSquare, "Questions for counsel", "Specific issues worth raising"],
           [AlertTriangle, "Uncertainties", "What still needs official verification"],
         ].map(([Icon, title, body]) => {
@@ -458,6 +462,11 @@ function AnalysisResult({ result }: { result: NoticeAnalyzerResult }) {
         </Link>
       </div>
 
+      <ResultSection icon={BookOpenText} title="In plain words">
+        <p data-testid="plain-words-explanation" className="whitespace-pre-line rounded-xl border border-parchment/10 bg-ink/45 p-4 text-sm leading-7 text-parchment/90">{result.plainWordsExplanation}</p>
+        <p className="text-[11px] font-semibold text-gold">Explained from your notice only — not verified law</p>
+      </ResultSection>
+
       <ResultSection icon={Clock3} title="Critical dates & deadlines">
         {result.criticalDeadlines.length ? result.criticalDeadlines.map((item, index) => (
           <article key={`${item.label}-${index}`} className="rounded-xl border border-parchment/10 bg-ink/45 p-4">
@@ -482,6 +491,21 @@ function AnalysisResult({ result }: { result: NoticeAnalyzerResult }) {
             {item.needsVerification ? <p className="mt-2 text-[11px] font-semibold text-warn">Needs official verification</p> : null}
           </article>
         )) : <p className="text-sm text-parchment/55">No demanded actions were extracted from the supplied text.</p>}
+      </ResultSection>
+
+      <ResultSection icon={ListOrdered} title="Your next steps">
+        <ol data-testid="next-steps" className="space-y-3">
+          {result.nextSteps.map((step, index) => (
+            <li key={`${step.action}-${index}`} className="flex gap-3 rounded-xl border border-parchment/10 bg-ink/45 p-4">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold/40 text-xs font-bold text-gold">{index + 1}</span>
+              <div>
+                <p className="text-sm leading-6 text-parchment">{step.action}</p>
+                {step.timing ? <p className="mt-1 text-xs text-gold-soft">When: {step.timing} (as stated in your notice)</p> : null}
+                {step.needsVerification ? <p className="mt-2 text-[11px] font-semibold text-warn">Needs official verification</p> : null}
+              </div>
+            </li>
+          ))}
+        </ol>
       </ResultSection>
 
       <ResultSection icon={MessagesSquare} title="Questions for a lawyer">

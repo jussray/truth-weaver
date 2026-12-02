@@ -4,7 +4,7 @@ export type FaqItem = { q: string; a: string; link?: { href: string; label: stri
 export const HOME_FAQ: FaqItem[] = [
   {
     q: "What is free on Truth Weaver?",
-    a: "Legal research by location is free without an account. The Notice Analyzer is free with sign-in. Guides and reports marked not for sale cannot be purchased.",
+    a: "Legal research by location is free with a free account — sign in to search official sources for your area. The Notice Analyzer is free with sign-in. Guides and reports marked not for sale cannot be purchased.",
   },
   {
     q: "Does Truth Weaver give legal advice?",
@@ -25,7 +25,7 @@ export const HOME_FAQ: FaqItem[] = [
 export const NOTICE_FAQ: FaqItem[] = [
   {
     q: "What does the Legal Notice Analyzer do?",
-    a: "It reads a notice you paste or upload and lists the dates, demands and questions to ask a lawyer. It does not decide whether the notice is valid or what law applies.",
+    a: "It reads a notice you paste or upload, explains the paper in plain words, and lists the dates, demands, your next steps and questions to ask a lawyer. It does not decide whether the notice is valid or what law applies.",
   },
   {
     q: "What happens to the notice I add?",

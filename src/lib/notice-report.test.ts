@@ -3,6 +3,7 @@ import { NOTICE_AUTHORITY, type NoticeAnalyzerResult } from "./notice-analyzer";
 import { buildNoticeSnapshotReport } from "./notice-report";
 
 const result: NoticeAnalyzerResult = {
+  plainWordsExplanation: "An agency sent you a letter that asks for a written response by November 12. The letter does not say what rule makes that date final.",
   criticalDeadlines: [
     {
       date: "2026-11-12",
@@ -17,6 +18,13 @@ const result: NoticeAnalyzerResult = {
       action: "Sender requests a written response",
       claimedBy: "Example agency",
       evidence: "Send a written response",
+      needsVerification: true,
+    },
+  ],
+  nextSteps: [
+    {
+      action: "Check the printed response date against the official rules of the issuing body.",
+      timing: "November 12",
       needsVerification: true,
     },
   ],

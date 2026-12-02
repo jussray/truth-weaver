@@ -74,7 +74,7 @@ function ShopPage() {
         <div data-testid="shop-intro" className="mt-6 max-w-3xl space-y-3 text-base leading-7 text-parchment/75">
           <p>
             <strong className="text-parchment">What you can use today, for free:</strong> research a legal situation by
-            location without an account. Sign in to a free account to upload a paper to the Notice Analyzer — it
+            location with a free account. Sign in to a free account to upload a paper to the Notice Analyzer — it
             explains your paper in plain words and lays out your next steps: dates, demands, and questions to ask a
             lawyer.
           </p>
