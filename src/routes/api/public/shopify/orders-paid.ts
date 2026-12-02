@@ -63,8 +63,33 @@ export const Route = createFileRoute("/api/public/shopify/orders-paid")({
           if (error) return Response.json({ recorded: false, reason: "unavailable" }, { status: 503 });
           if (!binding) return Response.json({ recorded: false, reason: "customer_not_bound" }, { status: 503 });
           const proof = await verifyFreshTruthWeaverPurchase(gate.orderGid, "snapshot", binding.shopify_customer_gid, { adminToken, timeoutMs: WEBHOOK_ADMIN_TIMEOUT_MS });
-          if (!proof.granted)
+          if (!proof.granted) {
+            // A paid order whose only mismatch is the product may be a Deep Dive
+            // purchase: every order-level check (customer binding, not a test
+            // order, not refunded, currency, fully paid) already passed inside
+            // the proof before line matching, so fall through to the Deep Dive
+            // entitlement recorder, which re-verifies the order fresh for that
+            // variant before inserting anything. Any other denial reason stays
+            // on the Snapshot path untouched.
+            if (proof.reason === "wrong_product") {
+              const { recordDeepDiveEntitlementForOrder } = await import("@/lib/commerce/deep-dive.server");
+              const deepDive = await recordDeepDiveEntitlementForOrder(gate.orderGid, binding.shopify_customer_gid, adminToken, WEBHOOK_ADMIN_TIMEOUT_MS);
+              if (deepDive.recorded) return Response.json({ recorded: true, kind: "deep_dive_entitlement" }, { status: 200 });
+              // Same fall-through one tier up: a paid order that is neither
+              // the Snapshot nor the Deep Dive variant may be a Premium
+              // purchase. The Premium recorder re-verifies the order fresh
+              // for that variant before inserting anything; any other
+              // Deep Dive denial reason keeps its original outcome.
+              if (deepDive.reason === "wrong_product") {
+                const { recordPremiumEntitlementForOrder } = await import("@/lib/commerce/premium.server");
+                const premium = await recordPremiumEntitlementForOrder(gate.orderGid, binding.shopify_customer_gid, adminToken, WEBHOOK_ADMIN_TIMEOUT_MS);
+                if (premium.recorded) return Response.json({ recorded: true, kind: "premium_entitlement" }, { status: 200 });
+                return Response.json({ recorded: false, reason: premium.reason }, { status: premium.status });
+              }
+              return Response.json({ recorded: false, reason: deepDive.reason }, { status: deepDive.status });
+            }
             return Response.json({ recorded: false, reason: proof.reason }, { status: ungrantedStatus(proof.reason) });
+          }
           const { data: existing } = await supabaseAdmin.from("tw_snapshot_entitlements")
             .select("order_gid").eq("order_gid", proof.orderId).maybeSingle();
           if (existing) return Response.json({ recorded: false, reason: "already_recorded" }, { status: 200 });
