@@ -16,4 +16,22 @@ describe("Truth Weaver notice offer launch contract", () => {
       expect(isNoticeOfferSellable(tier, requirements)).toBe(false);
     },
   );
+
+  // Product-truth guard (founder ruling, 2026-12-02): Snapshot, Deep Dive and
+  // Premium are the deep reports that come OUT of the Notice Analyzer flow —
+  // upload a paper, get it explained in plain words, get next steps. They are
+  // never standalone shelf products, so the public descriptions must carry the
+  // tool flow and must never regress to downloadable-product framing.
+  it.each(["snapshot", "deepDive", "premium"] as const)(
+    "%s description frames the report as the tool's output, not a shelf product",
+    (tier) => {
+      const description = NOTICE_OFFERS[tier].description.toLowerCase();
+      expect(description).toContain("paper you upload");
+      expect(description).toContain("plain words");
+      expect(description).toContain("next steps");
+      expect(description).not.toContain("downloadable");
+      expect(description).not.toContain("research packet");
+      expect(description).not.toContain("interactive analysis");
+    },
+  );
 });
