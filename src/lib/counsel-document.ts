@@ -124,6 +124,22 @@ export function buildCounselDocument(stored: StoredCounselAnalysis): CounselDocu
     flag: "Validity of this demand NOT VERIFIED against governing law.",
   }));
 
+  const plainWordsLines = result.plainWordsExplanation.split(/\n+/).map((paragraph) => clean(paragraph)).filter(Boolean);
+  const plainWords: CounselItem[] = [{
+    title: "Your notice, explained plainly",
+    lines: plainWordsLines.length ? plainWordsLines : ["Not supplied"],
+    flag: "Explained from your notice only — not verified law",
+  }];
+
+  const nextSteps: CounselItem[] = result.nextSteps.map((s, i) => ({
+    title: `Step ${i + 1}`,
+    lines: [
+      clean(s.action),
+      ...(s.timing ? [`When: ${clean(s.timing)} (as stated in your notice)`] : []),
+    ],
+    ...(s.needsVerification ? { flag: "Needs official verification" } : {}),
+  }));
+
   const questions: CounselItem[] = result.questionsForCounsel.map((q, i) => ({ title: `Question ${i + 1}`, lines: [clean(q)] }));
   const gaps: CounselItem[] = result.uncertainties.map((u, i) => ({ title: `Open item ${i + 1}`, lines: [clean(u)] }));
 
@@ -143,8 +159,10 @@ export function buildCounselDocument(stored: StoredCounselAnalysis): CounselDocu
       ["Law status", "UNVERIFIED LAW"],
     ],
     sections: [
+      { id: "plain-words", heading: "In plain words", empty: "No plain-words explanation was generated.", items: plainWords },
       { id: "deadlines", heading: "Stated dates & deadlines", empty: "No explicit deadlines were extracted from the supplied text.", items: deadlines },
       { id: "obligations", heading: "Sender's claimed demands", empty: "No demanded actions were extracted from the supplied text.", items: obligations },
+      { id: "next-steps", heading: "Your next steps", empty: "No next steps were generated.", items: nextSteps },
       { id: "questions", heading: "Questions to raise with qualified counsel", empty: "No questions were generated.", items: questions },
       { id: "gaps", heading: "Unresolved facts & verification gaps", empty: "No open items were listed. That does not mean none exist.", items: gaps },
     ],
