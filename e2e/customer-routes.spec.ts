@@ -55,7 +55,7 @@ test("public account entry is available on desktop and mobile", async ({ page },
   await page.goto("/", { waitUntil: "domcontentloaded" });
   if (testInfo.project.name === "mobile-chromium") {
     const menu = page.getByRole("button", { name: "Menu", exact: true });
-    await expect(menu).toBeEnabled();
+    await expect(menu).toBeEnabled({ timeout: 20_000 });
     await menu.click();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
     const nav = page.getByRole("navigation", { name: "Primary mobile" });

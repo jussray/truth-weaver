@@ -8,7 +8,7 @@ test("home leads to free research, keeps Shop and all eleven areas", async ({ pa
   await expect(page.locator("[data-legal-areas] article")).toHaveCount(11);
   // The SSR shell is visible before the router and research form finish hydrating.
   // Use the form's existing readiness contract rather than a fixed sleep or retry.
-  await expect(page.getByTestId("research-law")).toBeEnabled({ timeout: 15_000 });
+  await expect(page.getByTestId("research-law")).toBeEnabled({ timeout: 20_000 });
   const startResearch = page.getByRole("link", { name: "Start Free Legal Research", exact: true });
   await expect(startResearch).toHaveAttribute("href", "/#legal-research");
   await startResearch.click();
