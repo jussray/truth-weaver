@@ -839,6 +839,198 @@ export type Database = {
         }
         Relationships: []
       }
+      tw_deepdive_entitlements: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          expires_at: string | null
+          granted_at: string
+          offer: string
+          order_gid: string
+          revoked_at: string | null
+          shopify_verified_at: string
+          variant_gid: string
+        }
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          expires_at?: string | null
+          granted_at?: string
+          offer?: string
+          order_gid: string
+          revoked_at?: string | null
+          shopify_verified_at: string
+          variant_gid: string
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          expires_at?: string | null
+          granted_at?: string
+          offer?: string
+          order_gid?: string
+          revoked_at?: string | null
+          shopify_verified_at?: string
+          variant_gid?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_entitlements_auth_user_id_fkey"
+            columns: ["auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_shopify_customer_bindings"
+            referencedColumns: ["auth_user_id"]
+          },
+        ]
+      }
+      tw_deepdive_followup_reservations: {
+        Row: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at: string
+          sequence: number
+        }
+        Insert: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at?: string
+          sequence: number
+        }
+        Update: {
+          auth_user_id?: string
+          order_gid?: string
+          reserved_at?: string
+          sequence?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_followup_reservation_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+        ]
+      }
+      tw_deepdive_followups: {
+        Row: {
+          answer: string
+          auth_user_id: string
+          created_at: string
+          id: string
+          order_gid: string
+          question: string
+          sequence: number
+          uncertainties: string[]
+        }
+        Insert: {
+          answer: string
+          auth_user_id: string
+          created_at?: string
+          id?: string
+          order_gid: string
+          question: string
+          sequence: number
+          uncertainties?: string[]
+        }
+        Update: {
+          answer?: string
+          auth_user_id?: string
+          created_at?: string
+          id?: string
+          order_gid?: string
+          question?: string
+          sequence?: number
+          uncertainties?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_followup_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+          {
+            foreignKeyName: "tw_deepdive_followup_slot_fk"
+            columns: ["order_gid", "sequence"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_followup_reservations"
+            referencedColumns: ["order_gid", "sequence"]
+          },
+        ]
+      }
+      tw_deepdive_generation_reservations: {
+        Row: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at: string
+        }
+        Insert: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at?: string
+        }
+        Update: {
+          auth_user_id?: string
+          order_gid?: string
+          reserved_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_generation_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+          {
+            foreignKeyName: "tw_deepdive_generation_reservations_order_gid_fkey"
+            columns: ["order_gid"]
+            isOneToOne: true
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid"]
+          },
+        ]
+      }
+      tw_deepdive_report_locations: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          followups_through: number
+          media_type: string
+          order_gid: string
+          private_storage_key: string
+          version: number
+        }
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          followups_through?: number
+          media_type: string
+          order_gid: string
+          private_storage_key: string
+          version: number
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          followups_through?: number
+          media_type?: string
+          order_gid?: string
+          private_storage_key?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_report_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+        ]
+      }
       tw_shopify_customer_bindings: {
         Row: {
           auth_user_id: string
@@ -1007,6 +1199,14 @@ export type Database = {
         Returns: boolean
       }
       redeem_merchant_invite: { Args: { _code: string }; Returns: boolean }
+      tw_claim_deepdive_followup: {
+        Args: { p_auth_user_id: string; p_order_gid: string }
+        Returns: number
+      }
+      tw_reserve_deepdive_generation: {
+        Args: { p_auth_user_id: string; p_order_gid: string }
+        Returns: boolean
+      }
       tw_reserve_snapshot_generation: {
         Args: { p_auth_user_id: string; p_order_gid: string }
         Returns: boolean
