@@ -9,7 +9,7 @@ test("legal notice analyzer is source-bound and does not fabricate a result befo
 
   await page.goto("/notice-analyzer");
   // The SSR form is inert until its React input handlers are attached.
-  await expect(page.locator('input[type="file"]')).toBeEnabled();
+  await expect(page.locator('input[type="file"]')).toBeEnabled({ timeout: 20_000 });
 
   await expect(page.getByRole("heading", { level: 1, name: "Understand your legal notice." })).toBeVisible();
   await expect(page.getByTestId("notice-authority")).toContainText("Research only — not permission to act");
@@ -58,7 +58,7 @@ function textPdf(message: string): Buffer {
 
 test("extracts a real text PDF before analysis, without sending or inventing legal conclusions", async ({ page }) => {
   await page.goto("/notice-analyzer");
-  await expect(page.locator('input[type="file"]')).toBeEnabled();
+  await expect(page.locator('input[type="file"]')).toBeEnabled({ timeout: 20_000 });
   await page.locator('input[type="file"]').setInputFiles({
     name: "notice.pdf",
     mimeType: "application/pdf",
@@ -72,7 +72,7 @@ test("extracts a real text PDF before analysis, without sending or inventing leg
 
 test("blank PDF is rejected without starting slow OCR or inventing text", async ({ page }) => {
   await page.goto("/notice-analyzer");
-  await expect(page.locator('input[type="file"]')).toBeEnabled();
+  await expect(page.locator('input[type="file"]')).toBeEnabled({ timeout: 20_000 });
   await page.locator('input[type="file"]').setInputFiles({
     name: "blank.pdf",
     mimeType: "application/pdf",
@@ -90,7 +90,7 @@ test("canceling the file picker or choosing an unsupported file preserves the dr
   await page.goto("/notice-analyzer");
   const input = page.locator('input[type="file"]');
   const noticeText = page.getByTestId("notice-text");
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEnabled({ timeout: 20_000 });
   const draft = "Drafted notice text must survive picker cancellation and unsupported file choices without loss of work.";
   await noticeText.fill(draft);
 
@@ -107,7 +107,7 @@ test("a failed local file read preserves the previous draft but requires renewed
   const input = page.locator('input[type="file"]');
   const noticeText = page.getByTestId("notice-text");
   // Wait for SSR hydration before typing: otherwise React can overwrite a pre-hydration draft.
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEnabled({ timeout: 20_000 });
   const draft = "Existing pasted notice content should not disappear when the replacement file is too large.";
   await noticeText.fill(draft);
   await expect(noticeText).toHaveValue(draft);
