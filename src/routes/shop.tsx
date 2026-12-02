@@ -74,8 +74,9 @@ function ShopPage() {
         <div data-testid="shop-intro" className="mt-6 max-w-3xl space-y-3 text-base leading-7 text-parchment/75">
           <p>
             <strong className="text-parchment">What you can use today, for free:</strong> research a legal situation by
-            location without an account. Sign in to a free account to use the Notice Analyzer for dates, demands, and
-            questions to ask a lawyer.
+            location without an account. Sign in to a free account to upload a paper to the Notice Analyzer — it
+            explains your paper in plain words and lays out your next steps: dates, demands, and questions to ask a
+            lawyer.
           </p>
           <p>
             The store is where educational guides, templates, courses and bundles will be listed. Products not marked
@@ -145,10 +146,12 @@ function ShopPage() {
         ) : null}
 
         {noticePreviews.length > 0 ? (
-          <section data-testid="notice-offer-previews" aria-label="Planned notice products" className="mt-10">
-            <h2 className="font-serif text-2xl text-parchment">Notice tools in preparation</h2>
+          <section data-testid="notice-offer-previews" aria-label="Notice reports in preparation" className="mt-10">
+            <h2 className="font-serif text-2xl text-parchment">Notice reports in preparation</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-parchment/65">
-              These are planned prices, not active offers. Purchases open only when report delivery, access controls and payments have been verified.
+              Notice Snapshot, Notice Deep Dive and Notice Premium are the deeper reports the Notice Analyzer creates
+              from the paper you upload — your paper explained in plain words, with your next steps. They are still in
+              development and not for sale; the prices shown are planned.
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               {noticePreviews.map((offer) => (
