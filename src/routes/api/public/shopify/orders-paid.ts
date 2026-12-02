@@ -75,6 +75,17 @@ export const Route = createFileRoute("/api/public/shopify/orders-paid")({
               const { recordDeepDiveEntitlementForOrder } = await import("@/lib/commerce/deep-dive.server");
               const deepDive = await recordDeepDiveEntitlementForOrder(gate.orderGid, binding.shopify_customer_gid, adminToken, WEBHOOK_ADMIN_TIMEOUT_MS);
               if (deepDive.recorded) return Response.json({ recorded: true, kind: "deep_dive_entitlement" }, { status: 200 });
+              // Same fall-through one tier up: a paid order that is neither
+              // the Snapshot nor the Deep Dive variant may be a Premium
+              // purchase. The Premium recorder re-verifies the order fresh
+              // for that variant before inserting anything; any other
+              // Deep Dive denial reason keeps its original outcome.
+              if (deepDive.reason === "wrong_product") {
+                const { recordPremiumEntitlementForOrder } = await import("@/lib/commerce/premium.server");
+                const premium = await recordPremiumEntitlementForOrder(gate.orderGid, binding.shopify_customer_gid, adminToken, WEBHOOK_ADMIN_TIMEOUT_MS);
+                if (premium.recorded) return Response.json({ recorded: true, kind: "premium_entitlement" }, { status: 200 });
+                return Response.json({ recorded: false, reason: premium.reason }, { status: premium.status });
+              }
               return Response.json({ recorded: false, reason: deepDive.reason }, { status: deepDive.status });
             }
             return Response.json({ recorded: false, reason: proof.reason }, { status: ungrantedStatus(proof.reason) });
