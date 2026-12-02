@@ -140,7 +140,7 @@ test("shop explains the free sign-in requirement and has accessible image-free p
     });
   });
   await page.goto("/shop");
-  await expect(page.getByTestId("shop-intro")).toContainText("Sign in to a free account to use the Notice Analyzer");
+  await expect(page.getByTestId("shop-intro")).toContainText("Sign in to a free account to upload a paper to the Notice Analyzer");
   await expect(page.getByRole("link", { name: `View ${multiVariantProduct.title}` })).toBeVisible(pageLoad);
   await expect(page.locator("[data-product-card]").getByTestId("product-text-cover")).toContainText(multiVariantProduct.title);
 });
