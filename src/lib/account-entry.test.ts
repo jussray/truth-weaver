@@ -1,4 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { Route as MerchantRoute } from "@/routes/merchant";
+
+const getMerchantUser = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { auth: { getUser: getMerchantUser } },
+}));
+vi.mock("@/lib/merchant/portal.functions", () => ({ getMerchantAccess: vi.fn() }));
 import { safeAccountPath, verifiedAccountUser } from "./account-entry";
 
 describe("post-login return destination", () => {
@@ -33,5 +40,27 @@ describe("verified account route entry", () => {
   });
   it("returns only a verified user", async () => {
     expect(await verifiedAccountUser(async () => ({ data: { user }, error: null }))).toBe(user);
+  });
+});
+
+
+describe("merchant route entry", () => {
+  const check = MerchantRoute.options.beforeLoad!;
+  const input = { location: { pathname: "/merchant/products" } } as Parameters<typeof check>[0];
+  const redirectToLogin = { options: { to: "/login", search: { redirect: "/merchant/products" } } };
+
+  it("redirects to sign-in when the auth client cannot initialize", async () => {
+    getMerchantUser.mockImplementationOnce(() => { throw new Error("missing configuration"); });
+    await expect(check(input)).rejects.toMatchObject(redirectToLogin);
+  });
+
+  it("rejects a claimed user when the auth provider returns an error", async () => {
+    getMerchantUser.mockResolvedValueOnce({ data: { user: { email: "merchant@example.invalid" } }, error: new Error("invalid auth") });
+    await expect(check(input)).rejects.toMatchObject(redirectToLogin);
+  });
+
+  it("preserves verified account context for the separate merchant role gate", async () => {
+    getMerchantUser.mockResolvedValueOnce({ data: { user: { email: "merchant@example.invalid" } }, error: null });
+    await expect(check(input)).resolves.toEqual({ email: "merchant@example.invalid" });
   });
 });
