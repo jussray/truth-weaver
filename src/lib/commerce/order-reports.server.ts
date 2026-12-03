@@ -1,6 +1,4 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import type { Json } from "@/integrations/supabase/types";
-
 import type { StoredCounselAnalysis } from "../counsel-document";
 import {
   accessOrderReport,
@@ -291,7 +289,7 @@ export async function saveAnalysisForUser(token: string, stored: StoredCounselAn
     const userId = await authenticate(token);
     if (!userId) return null;
     const { data, error } = await supabaseAdmin.from("tw_saved_analyses")
-      .insert({ user_id: userId, metadata: stored.metadata as unknown as Json, result: stored.result as unknown as Json })
+      .insert({ user_id: userId, metadata: stored.metadata, result: stored.result })
       .select("id").single();
     return error || !data ? null : data.id;
   } catch {
