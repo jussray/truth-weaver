@@ -4,15 +4,16 @@ import { useEffect, useState } from "react";
 import { ClipboardList, Lock, Package, ScrollText, Settings2, ShieldCheck } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { verifiedAccountUser } from "@/lib/account-entry";
 import { authed } from "@/lib/merchant/authed-call";
 import { getMerchantAccess } from "@/lib/merchant/portal.functions";
 
 export const Route = createFileRoute("/merchant")({
   ssr: false,
   beforeLoad: async ({ location }) => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/login", search: { redirect: location.pathname } });
-    return { email: data.user.email ?? "" };
+    const user = await verifiedAccountUser(() => supabase.auth.getUser());
+    if (!user) throw redirect({ to: "/login", search: { redirect: location.pathname } });
+    return { email: user.email ?? "" };
   },
   head: () =>
     pageHead({ path: '/merchant', title: 'Merchant Portal | Truth Weaver', description: 'Private Truth Weaver account page.', noindex: true }),
