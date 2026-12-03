@@ -30,3 +30,12 @@ test('store identity is explicit without committed provider credentials', () => 
   assert.equal(appConfig.expo.updates.enabled, false);
   assert.doesNotMatch(JSON.stringify(appConfig), /appleId|ascAppId|appleTeamId|serviceAccountKey|api[_-]?key|secret/i);
 });
+
+
+test('native readiness runs for main and verifies the exact checkout before exports', () => {
+  const workflow = read('.github/workflows/mobile-store-readiness.yml');
+  assert.match(workflow, /push:\s*\n\s*branches:\s*\n\s*- main\s*\n/);
+  assert.match(workflow, /test "\$\(git rev-parse HEAD\)" = "\$EXPECTED_HEAD"/);
+  assert.match(workflow, /npm --prefix mobile run export:ios/);
+  assert.match(workflow, /npm --prefix mobile run export:android/);
+});

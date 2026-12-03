@@ -3,7 +3,9 @@ name: Mobile Store Readiness
 on:
   push:
     branches:
+      - main
       - feat/mobile-native-client
+      - fix/mobile-readiness-main-20261203
     paths:
       - mobile/**
       - src/domain/law.ts
@@ -34,7 +36,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Record exact proof subject
-        run: echo "proof_subject=$(git rev-parse HEAD)"
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          echo "proof_subject=$EXPECTED_HEAD"
 
       - uses: actions/setup-node@v4
         with:
