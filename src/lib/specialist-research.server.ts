@@ -47,7 +47,7 @@ export async function handleSpecialistResearch(request: Request, token: string |
       typeof body["project"] !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(body["project"]) || body["shareWithModel"] !== true) return deny("invalid_input_or_consent", 400);
   const validDate = (value: unknown) => {
     if (value === undefined) return true;
-    if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const parsed = new Date(value + "T00:00:00.000Z");
     return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
   };
