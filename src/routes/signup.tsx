@@ -37,7 +37,7 @@ export function SignupPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: `${window.location.origin}${destination}` },
+        options: { emailRedirectTo: `${window.location.origin}/dashboard` },
       });
       // Duplicate and unconfirmed accounts receive the same public response.
       if (error?.code === "email_exists" || error?.code === "user_already_exists") {
