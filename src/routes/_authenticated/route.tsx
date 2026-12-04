@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { recordWorkspaceOpen } from "@/lib/account-activity";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -13,5 +15,11 @@ export const Route = createFileRoute("/_authenticated")({
     }
     return { user };
   },
-  component: () => <Outlet />,
+  component: AuthenticatedWorkspace,
 });
+
+function AuthenticatedWorkspace() {
+  const { user } = Route.useRouteContext();
+  useEffect(() => { void recordWorkspaceOpen(user.id); }, [user.id]);
+  return <Outlet />;
+}

@@ -65,7 +65,9 @@ test("public account entry is available on desktop and mobile", async ({ page },
   } else {
     const entry = page.locator('a[href="/signup"]').filter({ hasText: "Create account" });
     await expect(entry.filter({ visible: true })).toBeVisible();
-    await expect(page.locator('a[href="/login"]').filter({ hasText: "Sign in" }).filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in", exact: true }).filter({ visible: true })).toBeVisible();
+    await expect(page.getByTestId("account-welcome").getByRole("link", { name: "Sign in to your workspace", exact: true })).toHaveAttribute("href", "/login");
+    await expect(page.getByTestId("account-welcome").getByRole("link", { name: "Create your account", exact: true })).toHaveAttribute("href", "/signup");
     await entry.filter({ visible: true }).click();
   }
   await expect(page.getByRole("heading", { name: /Create account|Sign up/i, level: 1 })).toBeVisible();

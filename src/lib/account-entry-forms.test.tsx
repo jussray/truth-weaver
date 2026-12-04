@@ -76,11 +76,11 @@ describe("isolated password auth submission", () => {
     expect(doubles.signInWithPassword).toHaveBeenCalledWith(credentials);
   });
 
-  it("navigates when signup immediately establishes a session", async () => {
+  it("preserves a safe requested destination when signup immediately establishes a session", async () => {
     doubles.signUp.mockResolvedValue({ data: { user, session }, error: null });
     render(<Signup />);
     submit("Create account");
-    await waitFor(() => expect(doubles.navigate).toHaveBeenCalledWith({ to: "/dashboard", replace: true }));
+    await waitFor(() => expect(doubles.navigate).toHaveBeenCalledWith({ to: "/dashboard/leads", replace: true }));
     expect(doubles.signUp).toHaveBeenCalledWith({
       ...credentials, options: { emailRedirectTo: `${window.location.origin}/dashboard` },
     });
