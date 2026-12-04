@@ -54,7 +54,7 @@ export default {
       if (new URL(request.url).pathname === LOVABLE_CALLBACK_PATH) return handleLovableOauthCallback(request);
       if (new URL(request.url).pathname === SPECIALIST_RESEARCH_PATH) {
         const bindings = env && typeof env === "object" ? env as Record<string, unknown> : {};
-        const token = typeof bindings.TRUTHWEAVER_FCR_SERVICE_TOKEN === "string" ? bindings.TRUTHWEAVER_FCR_SERVICE_TOKEN : process.env.TRUTHWEAVER_FCR_SERVICE_TOKEN;
+        const token = typeof bindings["TRUTHWEAVER_FCR_SERVICE_TOKEN"] === "string" ? bindings["TRUTHWEAVER_FCR_SERVICE_TOKEN"] as string : process.env["TRUTHWEAVER_FCR_SERVICE_TOKEN"];
         return handleSpecialistResearch(request, token, async (input) => {
           const { researchLegalSituationOnServer } = await import("./lib/legal-navigator.server");
           return researchLegalSituationOnServer(input);
