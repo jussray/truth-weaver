@@ -3,6 +3,22 @@ import { handleSpecialistResearch } from "./specialist-research.server";
 
 const token = "a".repeat(48);
 const payload = { schema: "juss/truthweaver-research-request@v1", project: "example", question: "What rules apply?", place: "Pennsylvania", shareWithModel: true };
+const observedAt = new Date().toISOString();
+const partialResearch = {
+  researchStatus: "PARTIAL",
+  generatedAt: observedAt,
+  continuity: {
+    schema: "truth-weaver.continuity.v1",
+    fingerprint: "b".repeat(64),
+    authority: "EVIDENCE_ONLY",
+    authorizing: false,
+    freshness: "FRESH",
+    createdAt: observedAt,
+    predecessor: null,
+    staleReason: null,
+  },
+  authority: { status: "NON-AUTHORIZING" },
+};
 function request(body: unknown = payload, key = token) {
   return new Request("https://truthweaver.jussco.company/api/internal/legal-research", {
     method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/json" },
@@ -22,8 +38,14 @@ describe("TruthWeaver specialist boundary", () => {
     expect((await handleSpecialistResearch(request({ ...payload, facts: "private" }), token, research)).status).toBe(400);
     expect(research).not.toHaveBeenCalled();
   });
+  it("rejects impossible dates before invoking the research engine", async () => {
+    const research = vi.fn(async () => partialResearch);
+    const response = await handleSpecialistResearch(request({ ...payload, eventDate: "2026-02-30" }), token, research);
+    expect(response.status).toBe(400);
+    expect(research).not.toHaveBeenCalled();
+  });
   it("returns engine status without converting partial evidence into authorization", async () => {
-    const research = vi.fn(async () => ({ researchStatus: "PARTIAL", authority: { status: "NON-AUTHORIZING" } }));
+    const research = vi.fn(async () => partialResearch);
     const response = await handleSpecialistResearch(request(), token, research);
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ schema: "juss/truthweaver-research-response@v1", project: "example", authority: "advisory-only", mutationAuthorized: false, research: { researchStatus: "PARTIAL" } });
