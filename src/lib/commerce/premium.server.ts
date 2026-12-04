@@ -11,6 +11,7 @@ import {
 } from "./premium-report";
 import {
   accessPremiumReport,
+  verifyPremiumSessionAccess,
   refreshPremiumConsolidatedReport,
   runPremiumRound,
   safePremiumKey,
@@ -410,17 +411,17 @@ export type PremiumSessionState = {
 export async function getOwnPremiumSession(
   token: string, orderId: string,
 ): Promise<PremiumSessionState | null> {
-  const userId = await authenticate(token);
-  if (!userId) return null;
-  const row = await entitlementRow(userId, orderId);
-  if (!row) return null;
-  const { data: roundData } = await supabaseAdmin
+  const access = await verifyPremiumSessionAccess(token, orderId, { authenticate, binding, entitlement, verifyPayment }, new Date()).catch(() => null);
+  if (!access) return null;
+  const { userId } = access;
+  const { data: roundData, error: roundError } = await supabaseAdmin
     .from("tw_premium_rounds")
     .select("round,document_title,document_type,issuer,context_note,generated_at,report_version,created_at")
     .eq("auth_user_id", userId)
     .eq("order_gid", orderId)
     .order("round", { ascending: true });
-  const rounds = ((roundData ?? []) as RoundRow[]).map((item) => ({
+  if (roundError || !roundData) return null;
+  const rounds = (roundData as RoundRow[]).map((item) => ({
     round: item.round,
     documentTitle: item.document_title,
     documentType: item.document_type,
@@ -429,19 +430,20 @@ export async function getOwnPremiumSession(
     generatedAt: item.generated_at,
     reportVersion: item.report_version,
   }));
-  const { count: claimedCount } = await supabaseAdmin
+  const { count: claimedCount, error: claimedError } = await supabaseAdmin
     .from("tw_premium_round_reservations")
     .select("round", { count: "exact", head: true })
     .eq("auth_user_id", userId)
     .eq("order_gid", orderId);
-  const { count: provenanceCount } = await supabaseAdmin
+  const { count: provenanceCount, error: provenanceError } = await supabaseAdmin
     .from("tw_premium_provenance")
     .select("seq", { count: "exact", head: true })
     .eq("auth_user_id", userId)
     .eq("order_gid", orderId);
   const consolidated = await latestLocationRow(userId, orderId, "consolidated");
   const through = rounds.reduce((max, item) => Math.max(max, item.round), 0);
-  const used = typeof claimedCount === "number" ? claimedCount : rounds.length;
+  if (claimedError || provenanceError || typeof claimedCount !== "number" || typeof provenanceCount !== "number") return null;
+  const used = claimedCount;
   return {
     orderId,
     roundsUsed: used,
@@ -456,16 +458,16 @@ export async function getOwnPremiumSession(
 
 export async function listOwnPremiumEntitlements(token: string) {
   const userId = await authenticate(token);
-  if (!userId) return [];
+  if (!userId) return null;
   const { data, error } = await supabaseAdmin
     .from("tw_premium_entitlements")
     .select("order_gid,expires_at,revoked_at")
     .eq("auth_user_id", userId)
     .order("granted_at", { ascending: false });
-  if (error || !data) return [];
+  if (error || !data) return null;
   return data.map((row) => ({
     orderId: row.order_gid as string,
-    expiresAt: row.expires_at as string,
+    expiresAt: row.expires_at,
     revoked: row.revoked_at !== null,
   }));
 }

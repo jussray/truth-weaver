@@ -54,7 +54,7 @@ type GatePorts = {
   verifyPayment(orderId: string, customerId: string): Promise<PaymentProofDecision>;
 };
 
-async function passGate(
+export async function verifyDeepDiveSessionAccess(
   token: string,
   orderId: string,
   ports: GatePorts,
@@ -106,7 +106,7 @@ export async function prepareOwnedDeepDiveReport(
 ): Promise<DeepDiveReportWriteResult> {
   if (!token || token.length > 8192 || !VALID_ORDER.test(orderId)) return WRITE_DENIED;
   try {
-    const gate = await passGate(token, orderId, deps, deps.now());
+    const gate = await verifyDeepDiveSessionAccess(token, orderId, deps, deps.now());
     if (!gate) return WRITE_DENIED;
     const { userId, binding } = gate;
     if (!await deps.storageReady()) return WRITE_DENIED;
@@ -175,7 +175,7 @@ export async function askDeepDiveFollowUp(
   if (!question) return FOLLOWUP_DENIED;
   if (!token || token.length > 8192 || !VALID_ORDER.test(orderId)) return FOLLOWUP_DENIED;
   try {
-    const gate = await passGate(token, orderId, deps, deps.now());
+    const gate = await verifyDeepDiveSessionAccess(token, orderId, deps, deps.now());
     if (!gate) return FOLLOWUP_DENIED;
     const { userId, binding } = gate;
 
@@ -248,7 +248,7 @@ export async function refreshOwnedDeepDiveReport(
 ): Promise<DeepDiveRefreshResult> {
   if (!token || token.length > 8192 || !VALID_ORDER.test(orderId)) return REFRESH_DENIED;
   try {
-    const gate = await passGate(token, orderId, deps, deps.now());
+    const gate = await verifyDeepDiveSessionAccess(token, orderId, deps, deps.now());
     if (!gate) return REFRESH_DENIED;
     const { userId } = gate;
 

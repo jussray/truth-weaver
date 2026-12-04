@@ -40,6 +40,23 @@ describe("Counsel document", () => {
     expect(doc.meta).toContainEqual(["Law status", "UNVERIFIED LAW"]);
   });
 
+  it("opens with the plain-words explanation and places next steps after the demands", () => {
+    const doc = buildCounselDocument(toStoredAnalysis(meta, result));
+    expect(doc.sections.map((s) => s.id)).toEqual(["plain-words", "deadlines", "obligations", "next-steps", "questions", "gaps"]);
+    const plainWords = doc.sections.find((s) => s.id === "plain-words")!;
+    expect(plainWords.heading).toBe("In plain words");
+    expect(plainWords.items).toHaveLength(1);
+    expect(plainWords.items[0]!.lines.join(" ")).toContain("Your landlord sent you a paper that says you must pay $1,200 in rent or leave.");
+    expect(plainWords.items[0]!.flag).toContain("not verified law");
+    const nextSteps = doc.sections.find((s) => s.id === "next-steps")!;
+    expect(nextSteps.heading).toBe("Your next steps");
+    expect(nextSteps.items).toHaveLength(1);
+    expect(nextSteps.items[0]!.title).toBe("Step 1");
+    expect(nextSteps.items[0]!.lines).toContain("Check the 10-day period against the official court rules for your area.");
+    expect(nextSteps.items[0]!.lines).toContain("When: within 10 days (as stated in your notice)");
+    expect(nextSteps.items[0]!.flag).toBe("Needs official verification");
+  });
+
   it("carries the non-authorizing banner and governing-law statement", () => {
     const doc = buildCounselDocument(toStoredAnalysis(meta, result));
     expect(doc.banner).toContain("NON-AUTHORIZING");
