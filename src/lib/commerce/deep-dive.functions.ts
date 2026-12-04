@@ -39,7 +39,10 @@ export const listMyDeepDiveEntitlements = createServerFn({ method: "POST" }).han
   const token = bearerToken();
   if (!token) return { state: "unavailable" as const, entitlements: [] };
   const { listOwnDeepDiveEntitlements } = await import("./deep-dive.server");
-  return { state: "ready" as const, entitlements: await listOwnDeepDiveEntitlements(token) };
+  const entitlements = await listOwnDeepDiveEntitlements(token).catch(() => null);
+  return entitlements === null
+    ? { state: "unavailable" as const, entitlements: [] }
+    : { state: "ready" as const, entitlements };
 });
 
 export const prepareMyDeepDiveReport = createServerFn({ method: "POST" })

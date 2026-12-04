@@ -40,7 +40,10 @@ export const listMyPremiumEntitlements = createServerFn({ method: "POST" }).hand
   const token = bearerToken();
   if (!token) return { state: "unavailable" as const, entitlements: [] };
   const { listOwnPremiumEntitlements } = await import("./premium.server");
-  return { state: "ready" as const, entitlements: await listOwnPremiumEntitlements(token) };
+  const entitlements = await listOwnPremiumEntitlements(token).catch(() => null);
+  return entitlements === null
+    ? { state: "unavailable" as const, entitlements: [] }
+    : { state: "ready" as const, entitlements };
 });
 
 export const runMyPremiumRound = createServerFn({ method: "POST" })
