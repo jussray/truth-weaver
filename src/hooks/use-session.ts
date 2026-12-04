@@ -5,10 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 /** Optional public-page session discovery. Protected routes must still verify getUser(). */
 function authConfigured(): boolean {
-  const env = typeof process === "undefined" ? {} : process.env;
+  const env = typeof process === "undefined" ? undefined : process.env;
   return Boolean(
-    (import.meta.env.VITE_SUPABASE_URL || env["SUPABASE_URL"]) &&
-    (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || env["SUPABASE_PUBLISHABLE_KEY"]),
+    (import.meta.env.VITE_SUPABASE_URL || env?.["SUPABASE_URL"]) &&
+    (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || env?.["SUPABASE_PUBLISHABLE_KEY"]),
   );
 }
 
@@ -35,6 +35,13 @@ export function useSession() {
       const auth = supabase.auth;
       const readRevision = revision;
       const read = auth.getSession();
+      void read.then(({ data, error }) => {
+        if (!active || revision !== readRevision) return;
+        if (error) { failClosed(); return; }
+        setSession(data.session);
+        setUnavailable(false);
+        setLoading(false);
+      }).catch(() => { if (revision === readRevision) failClosed(); });
       const { data: sub } = auth.onAuthStateChange((_event, next) => {
         if (!active) return;
         revision += 1;
@@ -43,13 +50,6 @@ export function useSession() {
         setLoading(false);
       });
       unsubscribe = () => sub.subscription.unsubscribe();
-      void read.then(({ data, error }) => {
-        if (!active || revision !== readRevision) return;
-        if (error) { failClosed(); return; }
-        setSession(data.session);
-        setUnavailable(false);
-        setLoading(false);
-      }).catch(() => { if (revision === readRevision) failClosed(); });
     } catch {
       revision += 1;
       failClosed();
