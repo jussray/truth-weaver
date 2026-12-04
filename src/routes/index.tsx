@@ -1,3 +1,4 @@
+import { AccountWelcome } from "@/components/auth/account-welcome";
 import { Faq, HOME_FAQ } from "@/components/storefront/faq";
 import { pageHead, WEBSITE_LD, faqPageJsonLd } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
@@ -568,6 +569,7 @@ function TruthWeaverModule() {
           </p>
         </section>
 
+        <AccountWelcome />
         <LegalNavigator key={issueDescription} initialValues={{ question: issueDescription }} />
 
         <Faq id="questions" title="Common questions" items={HOME_FAQ} />
