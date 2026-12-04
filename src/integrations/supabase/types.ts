@@ -14,6 +14,18 @@ export type Database = {
   }
   public: {
     Tables: {
+      tw_account_preferences: {
+        Row: { user_id: string; newsletter_opt_in: boolean; analytics_opt_in: boolean; updated_at: string }
+        Insert: { user_id: string; newsletter_opt_in?: boolean; analytics_opt_in?: boolean; updated_at?: string }
+        Update: { user_id?: string; newsletter_opt_in?: boolean; analytics_opt_in?: boolean; updated_at?: string }
+        Relationships: []
+      }
+      tw_workspace_activity: {
+        Row: { user_id: string; activity_day: string }
+        Insert: { user_id: string; activity_day?: string }
+        Update: { user_id?: string; activity_day?: string }
+        Relationships: []
+      }
       custody_events: {
         Row: {
           authority_decision_id: string | null
