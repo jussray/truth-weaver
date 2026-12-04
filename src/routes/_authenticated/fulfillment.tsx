@@ -8,6 +8,7 @@ import { downloadMySnapshotReport, getMySnapshotReports } from "@/lib/commerce/s
 
 import { CounselPage, StateBox, WorkspaceNav, tw } from "@/components/counsel/page";
 import { PaidOrderReports } from "@/components/commerce/paid-order-reports";
+import { PaidNoticeSessions } from "@/components/commerce/paid-notice-sessions";
 import {
   COUNSEL_STORAGE_KEY,
   buildCounselDocument,
@@ -92,6 +93,7 @@ function FulfillmentPage() {
 
       <PaidOrderReports />
       <PaidSnapshotReports />
+      <PaidNoticeSessions />
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className={tw.card}>
