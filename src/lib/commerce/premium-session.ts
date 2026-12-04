@@ -70,7 +70,7 @@ const VALID_ORDER = /^gid:\/\/shopify\/Order\/[1-9][0-9]*$/;
 const VALID_USER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_CUSTOMER = /^gid:\/\/shopify\/Customer\/[1-9][0-9]*$/;
 
-async function passGate(
+export async function verifyPremiumSessionAccess(
   token: string,
   orderId: string,
   ports: GatePorts,
@@ -155,7 +155,7 @@ export async function runPremiumRound(
   }
   if (!token || token.length > 8192 || !VALID_ORDER.test(orderId)) return ROUND_DENIED;
   try {
-    const gate = await passGate(token, orderId, deps, deps.now());
+    const gate = await verifyPremiumSessionAccess(token, orderId, deps, deps.now());
     if (!gate) return ROUND_DENIED;
     const { userId, binding } = gate;
     if (!await deps.storageReady()) return ROUND_DENIED;
@@ -232,7 +232,7 @@ export async function refreshPremiumConsolidatedReport(
 ): Promise<PremiumConsolidatedResult> {
   if (!token || token.length > 8192 || !VALID_ORDER.test(orderId)) return CONSOLIDATED_DENIED;
   try {
-    const gate = await passGate(token, orderId, deps, deps.now());
+    const gate = await verifyPremiumSessionAccess(token, orderId, deps, deps.now());
     if (!gate) return CONSOLIDATED_DENIED;
     const { userId } = gate;
 

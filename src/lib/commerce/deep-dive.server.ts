@@ -7,6 +7,7 @@ import { answerDeepDiveFollowUpOnServer } from "./deep-dive-answer.server";
 import { buildNoticeDeepDiveReport, type DeepDiveFollowUp } from "./deep-dive-report";
 import {
   accessDeepDiveReport,
+  verifyDeepDiveSessionAccess,
   askDeepDiveFollowUp,
   prepareOwnedDeepDiveReport,
   refreshOwnedDeepDiveReport,
@@ -331,18 +332,18 @@ export type DeepDiveSessionState = {
 export async function getOwnDeepDiveSession(
   token: string, orderId: string,
 ): Promise<DeepDiveSessionState | null> {
-  const userId = await authenticate(token);
-  if (!userId) return null;
-  const row = await entitlementRow(userId, orderId);
-  if (!row) return null;
+  const access = await verifyDeepDiveSessionAccess(token, orderId, { authenticate, binding, entitlement, verifyPayment }, new Date()).catch(() => null);
+  if (!access) return null;
+  const { userId } = access;
   const latest = await locationRow(userId, orderId);
   const items = await followUps(userId, orderId);
-  const { count } = await supabaseAdmin
+  const { count, error: countError } = await supabaseAdmin
     .from("tw_deepdive_followup_reservations")
     .select("sequence", { count: "exact", head: true })
     .eq("auth_user_id", userId)
     .eq("order_gid", orderId);
-  const used = typeof count === "number" ? count : items.length;
+  if (countError || typeof count !== "number") return null;
+  const used = count;
   const through = items.reduce((max, item) => Math.max(max, item.sequence), 0);
   return {
     orderId,
@@ -357,16 +358,16 @@ export async function getOwnDeepDiveSession(
 
 export async function listOwnDeepDiveEntitlements(token: string) {
   const userId = await authenticate(token);
-  if (!userId) return [];
+  if (!userId) return null;
   const { data, error } = await supabaseAdmin
     .from("tw_deepdive_entitlements")
     .select("order_gid,expires_at,revoked_at")
     .eq("auth_user_id", userId)
     .order("granted_at", { ascending: false });
-  if (error || !data) return [];
+  if (error || !data) return null;
   return data.map((row) => ({
     orderId: row.order_gid as string,
-    expiresAt: row.expires_at as string,
+    expiresAt: row.expires_at,
     revoked: row.revoked_at !== null,
   }));
 }

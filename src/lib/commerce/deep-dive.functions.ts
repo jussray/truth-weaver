@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { noticeAnalyzerInputSchema } from "../notice-analyzer";
@@ -26,6 +26,7 @@ const noStoreHeaders = { "Cache-Control": "no-store" } as const;
 export const getMyDeepDiveSession = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: orderIdSchema }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "unavailable" as const };
     const { getOwnDeepDiveSession } = await import("./deep-dive.server");
@@ -34,10 +35,14 @@ export const getMyDeepDiveSession = createServerFn({ method: "POST" })
   });
 
 export const listMyDeepDiveEntitlements = createServerFn({ method: "POST" }).handler(async () => {
+  setResponseHeader("Cache-Control", "no-store");
   const token = bearerToken();
   if (!token) return { state: "unavailable" as const, entitlements: [] };
   const { listOwnDeepDiveEntitlements } = await import("./deep-dive.server");
-  return { state: "ready" as const, entitlements: await listOwnDeepDiveEntitlements(token) };
+  const entitlements = await listOwnDeepDiveEntitlements(token).catch(() => null);
+  return entitlements === null
+    ? { state: "unavailable" as const, entitlements: [] }
+    : { state: "ready" as const, entitlements };
 });
 
 export const prepareMyDeepDiveReport = createServerFn({ method: "POST" })
@@ -45,6 +50,7 @@ export const prepareMyDeepDiveReport = createServerFn({ method: "POST" })
     z.object({ orderId: orderIdSchema, notice: noticeAnalyzerInputSchema }).parse(input),
   )
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "unavailable" as const };
     const { prepareDeepDiveReportOnServer } = await import("./deep-dive.server");
@@ -59,6 +65,7 @@ export const askMyDeepDiveFollowUp = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "unavailable" as const };
     const { askDeepDiveFollowUpOnServer } = await import("./deep-dive.server");
@@ -68,6 +75,7 @@ export const askMyDeepDiveFollowUp = createServerFn({ method: "POST" })
 export const refreshMyDeepDiveReport = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: orderIdSchema }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "unavailable" as const };
     const { refreshDeepDiveReportOnServer } = await import("./deep-dive.server");
@@ -77,6 +85,7 @@ export const refreshMyDeepDiveReport = createServerFn({ method: "POST" })
 export const downloadMyDeepDiveReport = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: orderIdSchema }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "not_authenticated" as const };
     const { downloadOwnDeepDiveReport } = await import("./deep-dive.server");

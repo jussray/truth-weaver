@@ -43,6 +43,11 @@ export function buildNoticeSnapshotReport(
     "   Evidence from supplied text: " + block(item.evidence),
     "   Validity of demand: NOT VERIFIED. Check governing law.",
   ].join("\n"));
+  const nextStepLines = result.nextSteps.map((item, i) => [
+    String(i + 1) + ". " + block(item.action),
+    ...(item.timing ? ["   When: " + singleLine(item.timing) + " (as stated in your notice)"] : []),
+    ...(item.needsVerification ? ["   Needs official verification"] : []),
+  ].join("\n"));
 
   // Do not automatically copy raw notice text or buyer identity details.
   const content = [
@@ -56,11 +61,18 @@ export function buildNoticeSnapshotReport(
     "Date received (supplied): " + singleLine(input.receivedDate),
     "Jurisdiction supplied: " + singleLine(input.jurisdictionType) + " / " + singleLine(input.jurisdictionDetail),
     "",
+    "IN PLAIN WORDS",
+    block(result.plainWordsExplanation),
+    "Explained from your notice only — not verified law",
+    "",
     "STATED DATES / DEADLINES (UNVERIFIED)",
     deadlineLines.join("\n\n") || "None extracted.",
     "",
     "SENDER'S CLAIMED DEMANDS (NOT LEGAL FINDINGS)",
     actionLines.join("\n\n") || "None extracted.",
+    "",
+    "YOUR NEXT STEPS",
+    nextStepLines.join("\n\n") || "None extracted.",
     "",
     "QUESTIONS TO RAISE WITH QUALIFIED COUNSEL",
     numbered(result.questionsForCounsel),
