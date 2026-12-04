@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { noticeAnalyzerInputSchema } from "../notice-analyzer";
@@ -27,6 +27,7 @@ const noStoreHeaders = { "Cache-Control": "no-store" } as const;
 export const getMyPremiumSession = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: orderIdSchema }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "unavailable" as const };
     const { getOwnPremiumSession } = await import("./premium.server");
@@ -35,6 +36,7 @@ export const getMyPremiumSession = createServerFn({ method: "POST" })
   });
 
 export const listMyPremiumEntitlements = createServerFn({ method: "POST" }).handler(async () => {
+  setResponseHeader("Cache-Control", "no-store");
   const token = bearerToken();
   if (!token) return { state: "unavailable" as const, entitlements: [] };
   const { listOwnPremiumEntitlements } = await import("./premium.server");
@@ -50,6 +52,7 @@ export const runMyPremiumRound = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "unavailable" as const };
     const { runPremiumRoundOnServer } = await import("./premium.server");
@@ -62,6 +65,7 @@ export const runMyPremiumRound = createServerFn({ method: "POST" })
 export const refreshMyPremiumConsolidatedReport = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: orderIdSchema }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "unavailable" as const };
     const { refreshPremiumConsolidatedOnServer } = await import("./premium.server");
@@ -76,6 +80,7 @@ export const downloadMyPremiumRoundReport = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "not_authenticated" as const };
     const { downloadOwnPremiumRoundReport } = await import("./premium.server");
@@ -88,6 +93,7 @@ export const downloadMyPremiumRoundReport = createServerFn({ method: "POST" })
 export const downloadMyPremiumConsolidatedReport = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: orderIdSchema }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const token = bearerToken();
     if (!token) return { state: "not_authenticated" as const };
     const { downloadOwnPremiumConsolidatedReport } = await import("./premium.server");
