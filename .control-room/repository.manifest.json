@@ -54,6 +54,34 @@
           "marker": "Verify live main, current PR head, and ancestry (read-only)"
         }
       ]
+    },
+    {
+      "id": "consented-legal-specialist-source-contract",
+      "description": "Exact-head consent, service authentication and advisory-only response checks. Not a production endpoint, law-currentness, or release-approval receipt.",
+      "status": "active",
+      "evidencePaths": [
+        ".github/workflows/verify.yml",
+        "package.json",
+        "cloudflare/secrets-manifest.json",
+        "src/server.ts",
+        "src/lib/specialist-research.server.test.ts"
+      ],
+      "requiredSignals": [
+        "verify",
+        "live-main-audit"
+      ],
+      "usageAssertions": [
+        {
+          "id": "specialist-test-is-in-canonical-suite",
+          "path": "package.json",
+          "marker": "src/lib/specialist-research.server.test.ts"
+        },
+        {
+          "id": "ci-executes-the-canonical-suite",
+          "path": ".github/workflows/verify.yml",
+          "marker": "bun run test"
+        }
+      ]
     }
   ],
   "buildAssist": {

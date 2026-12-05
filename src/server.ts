@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { releaseIdentityResponse, resolveVersionEnv } from "./lib/release-identity";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { SPECIALIST_RESEARCH_PATH, handleSpecialistResearch } from "./lib/specialist-research.server";
 import { LOVABLE_CALLBACK_PATH, handleLovableOauthCallback } from "./lib/lovable-oauth-callback";
 
 type ServerEntry = {
@@ -51,6 +52,14 @@ export default {
     try {
       if (new URL(request.url).pathname === "/version") return releaseIdentityResponse(request, resolveVersionEnv(request, env));
       if (new URL(request.url).pathname === LOVABLE_CALLBACK_PATH) return handleLovableOauthCallback(request);
+      if (new URL(request.url).pathname === SPECIALIST_RESEARCH_PATH) {
+        const bindings = env && typeof env === "object" ? env as Record<string, unknown> : {};
+        const token = typeof bindings["TRUTHWEAVER_FCR_SERVICE_TOKEN"] === "string" ? bindings["TRUTHWEAVER_FCR_SERVICE_TOKEN"] as string : process.env["TRUTHWEAVER_FCR_SERVICE_TOKEN"];
+        return handleSpecialistResearch(request, token, async (input) => {
+          const { researchLegalSituationOnServer } = await import("./lib/legal-navigator.server");
+          return researchLegalSituationOnServer(input);
+        });
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
