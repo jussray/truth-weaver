@@ -70,7 +70,8 @@ test("extracts a real text PDF before analysis, without sending or inventing leg
   await expect(page.getByTestId("analysis-result")).toHaveCount(0);
 });
 
-test("image-only PDF does not pretend to have been transcribed", async ({ page }) => {
+test("unreadable PDF stays blocked and does not produce a result", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/notice-analyzer");
   await expect(page.locator('input[type="file"]')).toBeEnabled();
   await page.locator('input[type="file"]').setInputFiles({
@@ -78,6 +79,9 @@ test("image-only PDF does not pretend to have been transcribed", async ({ page }
     mimeType: "application/pdf",
     buffer: textPdf(""),
   });
-  await expect(page.getByTestId("notice-file-status")).toContainText(/Could not read enough text|No sufficient selectable text|Scanned PDFs are limited/i, { timeout: 60000 });
+  // The rejection label is the intended terminal state, not a timeout or successful OCR.
+  await expect(page.getByTestId("notice-file-status")).toHaveText("Scan rejected. Nothing was analyzed.", { timeout: 45_000 });
   await expect(page.getByTestId("notice-text")).toHaveValue("");
+  await expect(page.getByTestId("analyze-notice")).toBeDisabled();
+  await expect(page.getByTestId("analysis-result")).toHaveCount(0);
 });
