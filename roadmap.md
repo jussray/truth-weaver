@@ -96,3 +96,7 @@
 - [ ] Connect X (Twitter) read-only: key lives in GitHub repo secrets (write-only); user must paste it into the X connect card. BLOCKED on user.
 - [ ] Connect HubSpot (Entire portal, service key). BLOCKED on user completing connect card.
 - [ ] Shopify custom app install. BLOCKED on user in Shopify admin.
+
+## Read-only production FCR runtime audit (2026-12-07)
+- [x] `TRUTHWEAVER_FCR_SERVICE_TOKEN`: MISSING from the platform's presence-only production configuration; value never inspected or characterized.
+- [x] `/api/internal/legal-research`: MISSING at the canonical production host; empty OPTIONS returned 404 with no research data or provider call.
