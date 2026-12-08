@@ -38,6 +38,7 @@ test.describe("merchant price edit (explicit named variant only)", () => {
       await dialog.getByRole("button", { name: "Confirm change" }).click();
       await expect(page.getByTestId("price-notice")).toContainText("Shopify readback verified.");
     }
+    const failures: unknown[] = [];
     try {
       await change(next);
       await page.reload();
@@ -45,18 +46,26 @@ test.describe("merchant price edit (explicit named variant only)", () => {
       await page.goto("/merchant/audit-log");
       const row = page.getByTestId("audit-rows").locator('li[data-outcome="succeeded"]').filter({ hasText: "variant_price" }).filter({ hasText: variantId });
       await expect(row.filter({ hasText: `Price readback ${next} USD` }).first()).toBeVisible();
+    } catch (error) {
+      failures.push(error);
     } finally {
-      // Independently re-read; never overwrite an unexpected concurrent price.
-      await page.goto("/merchant/products");
-      await expect(input).toBeVisible();
-      const actual = await input.inputValue();
-      if (actual === next) {
-        await change(before);
-        await page.reload();
-        await expect(input).toHaveValue(before);
-      } else if (actual !== before) {
-        throw new Error("Unexpected price during cleanup; operator readback required.");
+      try {
+        // Independently re-read; never overwrite an unexpected concurrent price.
+        await page.goto("/merchant/products");
+        await expect(input).toBeVisible();
+        const actual = await input.inputValue();
+        if (actual === next) {
+          await change(before);
+          await page.reload();
+          await expect(input).toHaveValue(before);
+        } else {
+          expect(actual, "Unexpected price during cleanup; operator readback required.").toBe(before);
+        }
+      } catch (error) {
+        failures.push(error);
       }
     }
+    // Preserve both test and restoration failures without throwing from finally.
+    if (failures.length) throw new AggregateError(failures, "Price test or restoration failed");
   });
 });
