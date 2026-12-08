@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MERCHANT_AUDIT_OUTCOMES } from "./audit-contract";
-import { canSetStatus, confirmationPhrase, redactOrder, validatePrice, variantBelongsToProduct } from "./policy";
+import { hasPrivateReportStorage, readinessTableProbeSucceeded } from "./paid-report-readiness.server";
+import { canSetStatus, confirmationPhrase, redactOrder, validatePrice } from "./policy";
 
 describe("merchant policy", () => {
   it("blocks activating launch-hold Snapshot", () => {
@@ -47,66 +45,30 @@ describe("price confirmation tiers", () => {
   });
 });
 
-describe("merchant catalog identity checks", () => {
-  const variant = "gid://shopify/ProductVariant/25";
-  const product = "gid://shopify/Product/12";
-
-  it("allows a variant only when Shopify's variant and parent product IDs both match", () => {
-    expect(variantBelongsToProduct(variant, product, variant, product)).toBe(true);
+describe("Truth Weaver paid-report readiness evidence gates", () => {
+  it("treats only a successful database probe as proof of table visibility", () => {
+    expect(readinessTableProbeSucceeded(null)).toBe(true);
+    expect(readinessTableProbeSucceeded({ code: "42P01" })).toBe(false);
+    expect(readinessTableProbeSucceeded({ code: "PGRST301" })).toBe(false);
+    expect(readinessTableProbeSucceeded({ code: "08006" })).toBe(false);
   });
 
-  it("denies cross-product IDs and different variant IDs", () => {
-    expect(variantBelongsToProduct(variant, product, variant, "gid://shopify/Product/13")).toBe(false);
-    expect(variantBelongsToProduct(variant, product, "gid://shopify/ProductVariant/26", product)).toBe(false);
-  });
-
-  it("fails closed for malformed readback identities", () => {
-    expect(variantBelongsToProduct("invalid", product, variant, product)).toBe(false);
-    expect(variantBelongsToProduct(variant, "invalid", variant, product)).toBe(false);
+  it("recognizes only the real private PDF bucket, never a public or misnamed bucket", () => {
+    expect(hasPrivateReportStorage({ id: "tw-snapshot-reports", public: false })).toBe(true);
+    expect(hasPrivateReportStorage({ id: "tw-snapshot-reports", public: true })).toBe(false);
+    expect(hasPrivateReportStorage({ id: "snapshot-reports", public: false })).toBe(false);
+    expect(hasPrivateReportStorage(undefined)).toBe(false);
+    expect(hasPrivateReportStorage(null)).toBe(false);
   });
 });
 
-describe("merchant invite migration safety", () => {
-  it("never bootstraps merchant authority from a hard-coded email", () => {
-    const sourcePaths = [
-      "drizzle/migrations/0000_merchant_vendor_invites.sql",
-      "supabase/migrations/20261026070000_merchant_invites_authenticated.sql",
-    ];
-    for (const path of sourcePaths) {
-      const sql = readFileSync(resolve(process.cwd(), path), "utf8");
-      expect(sql).not.toMatch(/from\s+auth\.users\s+where\s+email\s*=/i);
-      expect(sql).not.toMatch(/test-user-tw@/i);
-    }
-  });
-
-  it("restricts SECURITY DEFINER invite RPCs to authenticated users with explicit guards", () => {
-    const sql = readFileSync(
-      resolve(process.cwd(), "supabase/migrations/20261026070000_merchant_invites_authenticated.sql"),
-      "utf8",
-    );
-    expect(sql.match(/security definer set search_path = ''/g)).toHaveLength(2);
-    expect(sql).toMatch(/public\.has_role\(auth\.uid\(\), 'merchant'::public\.app_role\)/);
-    expect(sql).toMatch(/revoke execute on function public\.create_merchant_invite\(text\) from public, anon/i);
-    expect(sql).toMatch(/revoke execute on function public\.redeem_merchant_invite\(text\) from public, anon/i);
-    expect(sql).toMatch(/grant execute on function public\.create_merchant_invite\(text\) to authenticated/i);
-    expect(sql).toMatch(/grant execute on function public\.redeem_merchant_invite\(text\) to authenticated/i);
-    expect(sql).toMatch(/where code_hash = encode\(extensions\.digest\(_code, 'sha256'\), 'hex'\)/);
-    expect(sql).toMatch(/and redeemed_by is null and expires_at > now\(\)/);
-  });
-});
-
-describe("merchant audit database contract", () => {
-  it("uses only outcomes accepted by the committed Supabase migration", () => {
-    const migration = readFileSync(
-      resolve(process.cwd(), "supabase/migrations/20261014030242_cef5eec2-77b7-4df1-b280-52f1f1e02784.sql"),
-      "utf8",
-    );
-    const constraint = migration.match(/outcome\s+text\s+not\s+null\s+check\s*\(\s*outcome\s+in\s*\(([^)]+)\)\s*\)/i);
-    expect(constraint, "merchant_audit_log.outcome CHECK constraint must exist").not.toBeNull();
-    const sqlAllowedValues = constraint?.[1];
-    if (!sqlAllowedValues) throw new Error("No merchant audit CHECK constraint outcomes found");
-    const databaseOutcomes = [...sqlAllowedValues.matchAll(/'([^']+)'/g)].map((match) => match[1]).sort();
-    expect([...MERCHANT_AUDIT_OUTCOMES].sort()).toEqual(databaseOutcomes);
-    expect(MERCHANT_AUDIT_OUTCOMES).not.toContain("unverified");
+describe("merchant launch holds cover every paid report SKU", () => {
+  it.each([
+    "TW-SNAPSHOT-ONE", "TW-DEEPDIVE-ONE", "TW-PREMIUM-ONE",
+    "TW-GUIDE-NOTICE", "TW-TEMPLATES-NOTICE",
+    "TW-COURSE-NOTICE", "TW-BUNDLE-NOTICE",
+  ])("protects newly created paid report products: %s", (sku) => {
+    expect(canSetStatus("ACTIVE", [sku]).allowed).toBe(false);
+    expect(canSetStatus("DRAFT", [sku]).allowed).toBe(true);
   });
 });

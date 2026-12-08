@@ -1,7 +1,9 @@
 {
   "name": "tanstack_start_ts",
   "private": true,
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite dev",
@@ -9,12 +11,18 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run src/domain/law.test.ts src/lib/connectors/connectors.test.ts src/lib/connectors/custody.test.ts src/lib/notice-analyzer.test.ts src/lib/continuity.test.ts src/lib/legal-navigator.test.ts src/lib/shopify.test.ts src/lib/notice-offers.test.ts src/lib/notice-report.test.ts src/lib/commerce/shopify-order-proof.test.ts src/lib/issue-research.test.ts src/lib/commerce/snapshot-entitlement.test.ts src/lib/commerce/shopify-customer-link.test.ts src/lib/commerce/snapshot-reconciliation.test.ts src/lib/counsel-document.test.ts src/lib/recommendations.test.ts src/lib/ocr-quality.test.ts src/lib/merchant/policy.test.ts && node --test test/muse-provider.test.mjs",
+    "test": "vitest run src/lib/firecrawl-legal-runtime.test.ts src/lib/firecrawl-legal-discovery.test.ts src/lib/release-identity.test.ts src/lib/account-entry.test.ts src/lib/account-entry-forms.test.tsx src/lib/commerce/jusspay-stripe.test.ts src/lib/commerce/shopify-admin-token.test.ts src/lib/commerce/shopify-token-callers.test.ts src/lib/owner-proof/contract.test.ts src/lib/owner-proof/gateway.server.test.ts src/lib/owner-proof/gsc.server.test.ts src/lib/seo.test.ts src/domain/law.test.ts src/lib/connectors/connectors.test.ts src/lib/connectors/custody.test.ts src/lib/notice-analyzer.test.ts src/lib/research-copy.test.ts src/lib/continuity.test.ts src/lib/legal-navigator.test.ts src/lib/shopify.test.ts src/lib/notice-offers.test.ts src/lib/notice-report.test.ts src/lib/commerce/shopify-order-proof.test.ts src/lib/commerce/report-order-proof.test.ts src/lib/commerce/order-report-rehearsal.test.ts src/lib/issue-research.test.ts src/lib/commerce/snapshot-entitlement.test.ts src/lib/commerce/snapshot-report-access.test.ts src/lib/commerce/shopify-customer-link.test.ts src/lib/commerce/snapshot-reconciliation.test.ts src/lib/counsel-document.test.ts src/lib/recommendations.test.ts src/lib/ocr-quality.test.ts src/lib/merchant/policy.test.ts src/lib/merchant/paid-report-readiness.test.ts src/lib/merchant/portal-contract.test.ts src/lib/merchant/price-ui.test.tsx src/lib/commerce/shopify-webhook.test.ts src/lib/lovable-oauth-callback.test.ts src/lib/merchant/migration-role-guard.test.ts src/lib/commerce/snapshot-download.test.ts src/lib/commerce/snapshot-report-write.test.ts src/lib/commerce/catalog2-rehearsal.test.ts src/lib/commerce/paid-report-render.test.ts src/lib/ocr-notice.test.ts src/lib/scanner/pdf-export.test.ts src/lib/scanner/auto-crop.test.ts src/lib/guides-and-leads.test.ts src/lib/commerce/deep-dive-entitlement.test.ts src/lib/commerce/deep-dive-report.test.ts src/lib/commerce/deep-dive-session.test.ts src/lib/commerce/premium-entitlement.test.ts src/lib/commerce/premium-report.test.ts src/lib/commerce/premium-session.test.ts src/lib/commerce/paid-report-sections.test.ts src/lib/commerce/paid-session-response.test.ts src/lib/commerce/paid-session-client.test.ts src/lib/account-welcome-contract.test.ts src/hooks/use-session.test.tsx src/lib/specialist-research.server.test.ts && node --test test/muse-provider.test.mjs && python3 -m unittest discover -s test -p 'test_*.py'",
     "test:e2e": "playwright test",
+    "test:shopify-token": "vitest run src/lib/commerce/shopify-admin-token.test.ts src/lib/commerce/shopify-token-callers.test.ts",
     "verify:founder-intelligence": "node scripts/verify-founder-intelligence.mjs",
+    "verify:cloudflare-runtime": "node scripts/verify-cloudflare-runtime.mjs",
+    "verify:deployment-guard": "node scripts/verify-deployment-guard.mjs",
+    "readback:cloudflare-build": "node scripts/readback-cloudflare-build.mjs",
     "lint": "eslint .",
     "format:check": "prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "verify:design-system": "node scripts/verify-design-system.mjs",
+    "test:x": "python3 -m unittest discover -s test -p 'test_*.py'"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -23,6 +31,7 @@
     "@ai-sdk/openai": "^4.0.78",
     "@hookform/resolvers": "^5.2.2",
     "@lovable.dev/ai-gateway": "^0.1.10",
+    "@lovable.dev/cloud-auth-js": "^1.3.0",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.8",
@@ -64,6 +73,7 @@
     "input-otp": "^1.4.2",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.575.0",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^5.4.149",
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",
@@ -83,7 +93,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
-    "@lovable.dev/vite-tanstack-config": "2.26.5",
+    "@lovable.dev/vite-tanstack-config": "2.28.0",
     "@playwright/test": "1.63.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

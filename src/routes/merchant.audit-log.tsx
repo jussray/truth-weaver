@@ -6,18 +6,22 @@ import { authed } from "@/lib/merchant/authed-call";
 import { createVendorInvite, listAuditLog } from "@/lib/merchant/portal.functions";
 
 export const Route = createFileRoute("/merchant/audit-log")({
-  head: () => ({ meta: [{ title: "Activity Log | Truth Weaver Merchant" }, { name: "description", content: "Every merchant price change, customer-detail view and invite, in order." }] }),
+  head: () => ({ meta: [{ title: "Activity Log | Truth Weaver Merchant" }, { name: "description", content: "Every merchant price change, customer-detail view and invite, in order." }, { property: "og:title", content: "Activity Log | Truth Weaver Merchant" }, { property: "og:description", content: "Recorded merchant changes, customer-detail views and invites." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AuditPage,
 });
 
 type Rows = Awaited<ReturnType<typeof listAuditLog>>;
 
-function auditedPrice(state: Json | null): string | null {
-  if (!state || typeof state !== "object" || Array.isArray(state)) return null;
-  return typeof state["price"] === "string" ? state["price"] : null;
+/** An audit receipt may contain arbitrary JSON, never assume an object shape. */
+function priceFromAuditState(value: Json | null): string | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const candidate = value["price"];
+  if (typeof candidate === "string") return candidate;
+  if (typeof candidate === "number" && Number.isFinite(candidate)) return String(candidate);
+  return null;
 }
 
-function AuditPage() {
+export function AuditPage() {
   const [rows, setRows] = useState<Rows | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [label, setLabel] = useState("");
@@ -55,8 +59,8 @@ function AuditPage() {
             <span className="font-semibold text-gold">{r.action}</span> · {r.outcome} · <span className="text-parchment/60">{new Date(r.created_at).toLocaleString()}</span>
             <div className="text-parchment/70">
               {r.target.split("/").pop()}
-              {auditedPrice(r.before_state) && ` · ${auditedPrice(r.before_state)}`}
-              {auditedPrice(r.requested_state) && ` → ${auditedPrice(r.requested_state)}`}
+              {priceOf(r.before_state) && ` · $${priceOf(r.before_state)}`}
+              {priceOf(r.requested_state) && ` → $${priceOf(r.requested_state)}`}
               {r.detail && ` · ${r.detail}`}
             </div>
           </li>
@@ -64,4 +68,11 @@ function AuditPage() {
       </ol>
     </section>
   );
+}
+
+/** Audit states are untyped JSON; only a string `price` field is displayed. */
+function priceOf(state: Json | null): string | null {
+  if (!state || typeof state !== "object" || Array.isArray(state)) return null;
+  const price = state["price"];
+  return typeof price === "string" && price ? price : null;
 }

@@ -1,0 +1,19 @@
+# Truth Weaver Counsel
+> Source-aware, location-specific legal research and legal notice analysis by Juss & Co.
+
+Truth Weaver Counsel is a free reference web application that helps people understand legal situations by finding official law sources, translating them into plain English, and identifying what still needs checking. Truth Weaver is not a law firm, does not provide legal advice, and does not establish an attorney-client relationship.
+
+## Canonical URLs
+- [Home & Free Legal Research](https://truthweaver.jussco.company/): Plain-English legal research by location.
+- [Legal Notice Analyzer](https://truthweaver.jussco.company/notice-analyzer): In-browser scanning for landlord, court, debt, and government notices. With free sign-in and consent, the analyzer helps identify stated dates, demands, and questions for a lawyer.
+- [Official Sources Registry](https://truthweaver.jussco.company/sources): Registered government and court websites checked for verified law.
+- [Source Verification Methodology](https://truthweaver.jussco.company/connectors): How citations, dates, and official domains are verified, and why summaries alone are unverified.
+- [Legal Library](https://truthweaver.jussco.company/legal-library): Registered secondary treatises, books, and reference guides.
+- [Shop & Guides](https://truthweaver.jussco.company/shop): Educational legal guides and reference materials (paid items on launch hold until verified).
+- [Philadelphia Eviction Notice Guide](https://truthweaver.jussco.company/guides/philadelphia-eviction-notice): Pennsylvania 68 P.S. § 250.501 notice periods and Philadelphia Code § 9-804 Eviction Diversion Program compliance.
+
+## Core Operational Truths & Disclaimers
+- **Not Legal Advice**: Truth Weaver Counsel is not a law firm. Users must consult a qualified attorney in their jurisdiction for legal counsel.
+- **Verification Requirement**: A finding is only treated as verified law when an official government website, citation, and active date check out; otherwise it is marked unverified.
+- **Free Access**: Location-based legal research is free with a free account. In-browser scanning is free without an account. Notice text analysis is free and requires sign-in and consent to send the text to the server.
+- **Privacy**: Scanned notices are read locally in the user's browser; raw notice text is not retained in user accounts.

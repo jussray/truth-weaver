@@ -1,7 +1,11 @@
+import { AccountPreferences } from "@/components/auth/account-preferences";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { authed } from "@/lib/merchant/authed-call";
+import { getOwnerProofAccess } from "@/lib/owner-proof/functions";
 
-import { CounselPage, StateBox, WorkspaceNav, tw } from "@/components/counsel/page";
+import { CounselPage, WorkspaceNav, tw } from "@/components/counsel/page";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopifyCustomerConnect } from "@/components/commerce/shopify-customer-connect";
 
@@ -24,6 +28,12 @@ function AccountPage() {
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const [isOwner,setIsOwner]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    void authed(getOwnerProofAccess).then(r=>{if(active)setIsOwner(r.authorized);}).catch(()=>{if(active)setIsOwner(false);});
+    return ()=>{active=false;};
+  },[]);
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
@@ -39,12 +49,15 @@ function AccountPage() {
           <p className="mt-1">{user.email}</p>
           <button onClick={signOut} className={`${tw.ghost} mt-4`}>Sign out</button>
         </section>
+        <AccountPreferences key={user.id} userId={user.id} />
         <section className={tw.card}>
           <h2 className="font-serif text-xl">Purchases &amp; reports</h2>
           <p className="mt-2 text-sm text-parchment/70">Connect your Shopify customer login through the store's secure sign-in to match purchases to your Truth Weaver account. Connecting does not count as payment or unlock a report.</p>
           <div className="mt-4"><ShopifyCustomerConnect /></div>
           <Link to="/fulfillment" className={`${tw.ghost} mt-4`}>Order status, tracking and returns</Link>
-          <div className="mt-4"><StateBox kind="empty">No order proof or report entitlement is available to this application yet. Snapshot downloads stay locked until verified fulfillment is deployed.</StateBox></div>
+          <a href="/merchant/manage" className={`${tw.ghost} ml-2 mt-4`}>Merchant management (assigned role required)</a>
+          {isOwner&&<Link to="/owner-tools" className={`${tw.ghost} ml-2 mt-4`}>Private owner proof tools</Link>}
+          <p className="mt-4 text-sm text-parchment/70">A linked Shopify account is not proof of payment. Your verified Snapshot purchase records and any prepared private reports appear under Orders and fulfillment. Each download requires a fresh server check of payment, ownership and access. Draft offers remain unavailable for sale.</p>
         </section>
       </div>
     </CounselPage>

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "truth-weaver",
+  "repository": {
+    "provider": "github",
+    "identifier": "jussray/truth-weaver",
+    "defaultBranch": "main"
+  },
+  "verification": {
+    "requiredSignals": [
+      {
+        "id": "verify",
+        "name": "verify",
+        "required": true
+      },
+      {
+        "id": "live-main-audit",
+        "name": "Live main and exact candidate ancestry",
+        "required": true
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "legal-source-and-private-report-verification",
+      "description": "Exact-head source and browser checks for legal evidence boundaries, continuity and private report access. Not proof of legal correctness, actual paid delivery or deployed runtime.",
+      "status": "active",
+      "evidencePaths": [
+        ".github/workflows/verify.yml",
+        "package.json",
+        "src/domain/law.test.ts",
+        "src/lib/commerce/snapshot-report-access.test.ts",
+        "src/lib/continuity.test.ts",
+        "test/test_control_room_federation.py"
+      ],
+      "requiredSignals": [
+        "verify",
+        "live-main-audit"
+      ],
+      "usageAssertions": [
+        {
+          "id": "proof-marker-1",
+          "path": ".github/workflows/verify.yml",
+          "marker": "bun run test"
+        },
+        {
+          "id": "proof-marker-2",
+          "path": ".github/workflows/verify.yml",
+          "marker": "bun run test:e2e"
+        },
+        {
+          "id": "proof-marker-3",
+          "path": ".github/workflows/verify.yml",
+          "marker": "Verify live main, current PR head, and ancestry (read-only)"
+        }
+      ]
+    },
+    {
+      "id": "consented-legal-specialist-source-contract",
+      "description": "Exact-head consent, service authentication and advisory-only response checks. Not a production endpoint, law-currentness, or release-approval receipt.",
+      "status": "active",
+      "evidencePaths": [
+        ".github/workflows/verify.yml",
+        "package.json",
+        "cloudflare/secrets-manifest.json",
+        "src/server.ts",
+        "src/lib/specialist-research.server.test.ts"
+      ],
+      "requiredSignals": [
+        "verify",
+        "live-main-audit"
+      ],
+      "usageAssertions": [
+        {
+          "id": "specialist-test-is-in-canonical-suite",
+          "path": "package.json",
+          "marker": "src/lib/specialist-research.server.test.ts"
+        },
+        {
+          "id": "ci-executes-the-canonical-suite",
+          "path": ".github/workflows/verify.yml",
+          "marker": "bun run test"
+        }
+      ]
+    }
+  ],
+  "buildAssist": {
+    "enabled": false,
+    "riskLevel": "high"
+  },
+  "privacy": {
+    "allowlistedPacketFields": [
+      "projectId",
+      "repository.provider",
+      "repository.identifier",
+      "commitSha",
+      "branch",
+      "manifestHash",
+      "generatedAt",
+      "runner.provider",
+      "runner.runId",
+      "runner.detailsUrl",
+      "checks.id",
+      "checks.name",
+      "checks.required",
+      "checks.status",
+      "checks.detailsUrl",
+      "capabilities.id",
+      "capabilities.claimedStatus",
+      "capabilities.observedStatus",
+      "capabilities.evidencePaths",
+      "capabilities.usageAssertionIds",
+      "capabilities.failedUsageAssertionIds",
+      "capabilities.reason"
+    ],
+    "forbiddenData": [
+      "source code contents",
+      "usage assertion marker text in runner packets",
+      "commit messages",
+      "pull request title or body",
+      "provider sender, user, author, reviewer, or committer identities",
+      "email addresses",
+      "secrets or credentials",
+      "raw logs containing secrets",
+      "customer or user content",
+      "voice transcripts",
+      "private product database rows",
+      "private legal notices or reports",
+      "legal case details",
+      "customer identifiers",
+      "payment or entitlement records",
+      "private source research"
+    ]
+  }
+}

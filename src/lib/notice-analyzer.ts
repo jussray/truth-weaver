@@ -2,6 +2,24 @@ import { z } from "zod";
 
 export const NOTICE_TEXT_MAX = 25_000;
 
+/**
+ * Why the notice cannot be submitted yet, or null when it can. A rejected scan blocks
+ * analysis until a clear document loads or the visitor edits the text themselves, so
+ * nothing is sent while the unreadable-scan warning is showing.
+ */
+export function noticeSubmitBlockReason(state: {
+  filePending: boolean;
+  scanRejected: boolean;
+  consent: boolean;
+}): string | null {
+  if (state.filePending) return "Finish reading the selected document before analyzing.";
+  if (state.scanRejected) {
+    return "The last scan was unreadable. Upload a clearer PDF or photo, or review and edit the text yourself, before analyzing.";
+  }
+  if (!state.consent) return "Consent to sending the reviewed notice text for analysis is required.";
+  return null;
+}
+
 export const noticeAnalyzerInputSchema = z
   .object({
     noticeText: z.string().trim().min(40, "Paste at least 40 characters from the notice.").max(NOTICE_TEXT_MAX),
@@ -54,10 +72,20 @@ const obligationSchema = z
   })
   .strict();
 
+const nextStepSchema = z
+  .object({
+    action: z.string().trim().min(1).max(500),
+    timing: z.string().trim().max(200).nullable(),
+    needsVerification: z.boolean(),
+  })
+  .strict();
+
 export const noticeAnalyzerModelOutputSchema = z
   .object({
+    plainWordsExplanation: z.string().trim().min(1).max(4000),
     criticalDeadlines: z.array(deadlineSchema).max(20),
     obligations: z.array(obligationSchema).max(20),
+    nextSteps: z.array(nextStepSchema).min(1).max(12),
     questionsForCounsel: z.array(z.string().trim().min(1).max(500)).max(12),
     uncertainties: z.array(z.string().trim().min(1).max(500)).max(12),
   })
@@ -90,11 +118,12 @@ export function parseNoticeAnalyzerModelText(text: string): NoticeAnalyzerModelO
   return noticeAnalyzerModelOutputSchema.parse(parsed);
 }
 
-/** Notice text cannot establish governing law. Force every claimed date and duty to unverified. */
+/** Notice text cannot establish governing law. Force every claimed date, duty, and derived next step to unverified. */
 export function enforceNoticeSourceState(output: NoticeAnalyzerModelOutput): NoticeAnalyzerModelOutput {
   return {
     ...output,
     criticalDeadlines: output.criticalDeadlines.map((item) => ({ ...item, needsVerification: true })),
     obligations: output.obligations.map((item) => ({ ...item, needsVerification: true })),
+    nextSteps: output.nextSteps.map((item) => ({ ...item, needsVerification: true })),
   };
 }

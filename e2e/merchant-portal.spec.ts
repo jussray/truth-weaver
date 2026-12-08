@@ -9,60 +9,53 @@ test("signed-out visitors are sent to sign in", async ({ page }) => {
   await expect(page).toHaveURL(/\/login\?redirect=%2Fmerchant%2Fproducts/);
 });
 
-// Destructive live test: never run merely because merchant login is configured.
-// A named target and explicit opt-in are required, and the original price is
-// restored in a finally block even if a readback or audit assertion fails.
-const liveVariantId = process.env["MERCHANT_LIVE_TEST_VARIANT_GID"];
-const liveTestEnabled = process.env["MERCHANT_ALLOW_LIVE_PRICE_TEST"] === "yes";
+const variantId = process.env["MERCHANT_LIVE_TEST_VARIANT_GID"];
+test.describe("merchant price edit (explicit named variant only)", () => {
+  test.skip(!session || !storageKey || !variantId || process.env["MERCHANT_ALLOW_PRICE_MUTATION"] !== "true",
+    "Requires merchant session, exact variant GID and explicit mutation opt-in");
 
-test.describe("merchant price edit (opt-in live round-trip)", () => {
-  test.skip(!session || !storageKey || !liveVariantId || !liveTestEnabled, "Requires merchant login, an exact variant GID and explicit live-price test opt-in");
-
-  test("writes a real variant, re-reads the catalog and restores its original price", async ({ page }) => {
+  test("verifies price readback and attempts restoration in finally", async ({ page }) => {
+    if (!variantId || !/^gid:\/\/shopify\/ProductVariant\/[1-9][0-9]*$/.test(variantId)) {
+      throw new Error("Invalid named variant GID");
+    }
     await page.goto("/");
     await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [storageKey, session]);
     await page.goto("/merchant/products");
     await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
-
-    const store = page.getByRole("alert").filter({ hasText: /store connection/i });
-    test.skip(await store.isVisible().catch(() => false), "Shopify store connection is not live");
-
-    const targetRow = page.locator(`li[data-variant-id="${liveVariantId}"]`);
-    const input = targetRow.locator('input[aria-label^="Price for "]');
+    const target = page.locator(`li[data-variant-id="${variantId}"]`);
+    const input = target.getByLabel(/^Price for /);
     await expect(input).toBeVisible();
     const before = await input.inputValue();
-    test.skip(Number(before) >= 9999.99, "No safe one-cent price raise within the merchant price limit");
+    if (!/^\d+\.\d{2}$/.test(before) || Number(before) >= 10000) throw new Error("Unsafe test price");
     const next = (Number(before) + 0.01).toFixed(2);
-
+    async function change(value: string) {
+      await input.fill(value);
+      await target.getByRole("button", { name: "Review change" }).click();
+      const dialog = page.getByRole("dialog");
+      const phrase = await dialog.locator("code").textContent();
+      expect(phrase).toBe(`PRICE ${variantId!.split("/").pop()} ${value}`);
+      await dialog.getByLabel("Confirmation phrase").fill(phrase!);
+      await dialog.getByRole("button", { name: "Confirm change" }).click();
+      await expect(page.getByTestId("price-notice")).toContainText("Shopify readback verified.");
+    }
     try {
-      await input.fill(next);
-      await targetRow.getByRole("button", { name: "Review change" }).click();
-      await expect(page.getByTestId("price-diff")).toContainText(`$${before}`);
-      await page.getByRole("button", { name: "Confirm change" }).click();
-      await expect(page.getByTestId("price-notice")).toContainText(`from $${before} to $${next}`);
-
-      // A fresh merchant read is independent from the write response.
+      await change(next);
       await page.reload();
       await expect(input).toHaveValue(next);
-
       await page.goto("/merchant/audit-log");
-      const row = page.getByTestId("audit-rows").locator('li[data-outcome="succeeded"]').first();
-      await expect(row).toContainText("price.update");
-      await expect(row).toContainText(`$${before} → $${next}`);
+      const row = page.getByTestId("audit-rows").locator('li[data-outcome="succeeded"]').filter({ hasText: "variant_price" }).filter({ hasText: variantId });
+      await expect(row.filter({ hasText: `Price readback ${next} USD` }).first()).toBeVisible();
     } finally {
-      // Restore even when the mutation response was lost after Shopify accepted
-      // the write. The page must re-read the actual current variant price.
+      // Independently re-read; never overwrite an unexpected concurrent price.
       await page.goto("/merchant/products");
       await expect(input).toBeVisible();
       const actual = await input.inputValue();
-      if (actual !== before) {
-        await input.fill(before);
-        await targetRow.getByRole("button", { name: "Review change" }).click();
-        await page.getByRole("button", { name: "Fill phrase" }).click();
-        await page.getByRole("button", { name: "Confirm change" }).click();
-        await expect(page.getByTestId("price-notice")).toContainText(`to $${before}`);
+      if (actual === next) {
+        await change(before);
         await page.reload();
         await expect(input).toHaveValue(before);
+      } else if (actual !== before) {
+        throw new Error("Unexpected price during cleanup; operator readback required.");
       }
     }
   });

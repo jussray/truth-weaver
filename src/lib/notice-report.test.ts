@@ -3,6 +3,7 @@ import { NOTICE_AUTHORITY, type NoticeAnalyzerResult } from "./notice-analyzer";
 import { buildNoticeSnapshotReport } from "./notice-report";
 
 const result: NoticeAnalyzerResult = {
+  plainWordsExplanation: "An agency sent you a letter that asks for a written response by November 12. The letter does not say what rule makes that date final.",
   criticalDeadlines: [
     {
       date: "2026-11-12",
@@ -17,6 +18,13 @@ const result: NoticeAnalyzerResult = {
       action: "Sender requests a written response",
       claimedBy: "Example agency",
       evidence: "Send a written response",
+      needsVerification: true,
+    },
+  ],
+  nextSteps: [
+    {
+      action: "Check the printed response date against the official rules of the issuing body.",
+      timing: "November 12",
       needsVerification: true,
     },
   ],
@@ -48,6 +56,26 @@ describe("Notice Snapshot report formatter", () => {
     expect(report.content).toContain("Respond by November 12");
     expect(report.content).toContain("questionsForCounsel".replace("questionsForCounsel", "QUESTIONS TO RAISE WITH QUALIFIED COUNSEL"));
     expect(report.content).toContain(NOTICE_AUTHORITY.disclaimer);
+  });
+
+  it("renders the plain-words explanation first and the next steps after the sender's demands", () => {
+    const report = buildNoticeSnapshotReport(result, input);
+    expect(report.content).toContain("IN PLAIN WORDS");
+    expect(report.content).toContain("An agency sent you a letter that asks for a written response by November 12.");
+    expect(report.content).toContain("Explained from your notice only — not verified law");
+    expect(report.content).toContain("YOUR NEXT STEPS");
+    expect(report.content).toContain("Check the printed response date against the official rules of the issuing body.");
+    expect(report.content).toContain("When: November 12 (as stated in your notice)");
+    expect(report.content).toContain("Needs official verification");
+    const plainWordsAt = report.content.indexOf("IN PLAIN WORDS");
+    const deadlinesAt = report.content.indexOf("STATED DATES / DEADLINES (UNVERIFIED)");
+    const demandsAt = report.content.indexOf("SENDER'S CLAIMED DEMANDS (NOT LEGAL FINDINGS)");
+    const nextStepsAt = report.content.indexOf("YOUR NEXT STEPS");
+    const questionsAt = report.content.indexOf("QUESTIONS TO RAISE WITH QUALIFIED COUNSEL");
+    expect(plainWordsAt).toBeGreaterThanOrEqual(0);
+    expect(plainWordsAt).toBeLessThan(deadlinesAt);
+    expect(nextStepsAt).toBeGreaterThan(demandsAt);
+    expect(nextStepsAt).toBeLessThan(questionsAt);
   });
 
   it("does not copy the original notice body or unrelated account data into the report", () => {

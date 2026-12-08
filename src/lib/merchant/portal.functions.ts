@@ -1,27 +1,59 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+
+/** Browser supplies its Supabase access token only. Server independently
+ * validates the session and the owner-assigned merchant role on every action.
+ */
+const auth = z.object({ authAccessToken: z.string().min(1).max(8192) });
+const productGid = z.string().regex(/^gid:\/\/shopify\/Product\/[1-9][0-9]*$/);
+const variantGid = z.string().regex(/^gid:\/\/shopify\/ProductVariant\/[1-9][0-9]*$/);
+
+export const readMerchantDashboard = createServerFn({ method: "POST" })
+  .validator(auth)
+  .handler(async ({ data }) => {
+    const { readMerchantDashboard } = await import("./portal.server");
+    return readMerchantDashboard(data.authAccessToken);
+  });
+
+export const changeMerchantProductStatus = createServerFn({ method: "POST" })
+  .validator(auth.extend({
+    productId: productGid,
+    nextStatus: z.enum(["ACTIVE", "DRAFT", "ARCHIVED"]),
+    expectedCurrentStatus: z.enum(["ACTIVE", "DRAFT", "ARCHIVED"]),
+    confirmation: z.string().min(1).max(128),
+  }))
+  .handler(async ({ data }) => {
+    const { updateMerchantProductStatus } = await import("./portal.server");
+    return updateMerchantProductStatus(
+      data.authAccessToken, data.productId, data.nextStatus, data.confirmation, data.expectedCurrentStatus,
+    );
+  });
+
+export const changeMerchantVariantPrice = createServerFn({ method: "POST" })
+  .validator(auth.extend({
+    productId: productGid,
+    variantId: variantGid,
+    price: z.string().regex(/^(?:0|[1-9][0-9]{0,5})\.[0-9]{2}$/),
+    expectedCurrentPrice: z.string().regex(/^(?:0|[1-9][0-9]{0,5})\.[0-9]{2}$/),
+    confirmation: z.string().min(1).max(128),
+  }))
+  .handler(async ({ data }) => {
+    const { updateMerchantVariantPrice } = await import("./portal.server");
+    return updateMerchantVariantPrice(
+      data.authAccessToken, data.productId, data.variantId, data.price, data.confirmation, data.expectedCurrentPrice,
+    );
+  });
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Database, Json } from "@/integrations/supabase/types";
-import type { MerchantAuditOutcome } from "./audit-contract";
-
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  ORDER_GID,
-  PRODUCT_GID,
-  VARIANT_GID,
-  confirmationPhrase,
-  priceChangeMessage,
-  redactOrder,
-  requiresTypedConfirmation,
-  validatePrice,
-  variantBelongsToProduct,
-} from "./policy";
+import type { Database, Json } from "@/integrations/supabase/types";
+import { ORDER_GID, redactOrder } from "./policy";
+import type { MerchantAuditOutcome } from "./audit-contract";
 
 /* Every handler re-checks the merchant role server-side. The route guard is UX only. */
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
-
 
 async function assertMerchant({ supabase, userId }: Ctx) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "merchant" });
@@ -29,11 +61,18 @@ async function assertMerchant({ supabase, userId }: Ctx) {
 }
 
 async function audit(
-  { supabase, userId }: Ctx,
+  ctx: Ctx,
   row: { action: string; target: string; before_state?: Json; requested_state?: Json; outcome: MerchantAuditOutcome; detail?: string },
 ) {
-  const { error } = await supabase.from("merchant_audit_log").insert({ actor_id: userId, ...row });
-  if (error) throw new Error("Audit log write failed.");
+  // The browser's authenticated Supabase client has no audit INSERT permission.
+  // Recheck the role before a trusted server-only insert; never grant browser writes.
+  await assertMerchant(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.from("merchant_audit_log").insert({
+    actor_id: ctx.userId,
+    ...row,
+  });
+  if (error) throw new Error("Audit log write failed; change not attempted.");
 }
 
 async function admin() {
@@ -74,104 +113,6 @@ export const listMerchantProducts = createServerFn({ method: "POST" })
     }
   });
 
-export const updateVariantPrice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(
-    z.object({
-      productId: z.string().regex(PRODUCT_GID),
-      variantId: z.string().regex(VARIANT_GID),
-      price: z.string(),
-      confirmation: z.string().max(80).optional(),
-    }).parse,
-  )
-  .handler(async ({ data, context }) => {
-    const ctx = context as Ctx;
-    await assertMerchant(ctx);
-    const price = validatePrice(data.price);
-    if (!price) return { ok: false as const, message: "Enter a price like 12.00 between 0.50 and 10000.00." };
-
-    const { adminGraphql } = await admin();
-    let before: { id: string; price: string; title: string; product: { id: string; title: string } };
-    try {
-      const read = await adminGraphql<{ productVariant: typeof before | null }>(
-        `query($id: ID!) { productVariant(id: $id) { id price title product { id title } } }`,
-        { id: data.variantId },
-      );
-      if (!read.productVariant) return { ok: false as const, message: "That product option no longer exists." };
-      before = read.productVariant;
-    } catch (e) {
-      return { ok: false as const, message: storeError(e) };
-    }
-
-    const target = data.variantId;
-    // Independently bind both caller-supplied GIDs to Shopify's readback.
-    // A malformed or cross-product pair must never reach the mutation.
-    if (!variantBelongsToProduct(before.id, before.product.id, data.variantId, data.productId)) {
-      await audit(ctx, { action: "price.update", target, before_state: { price: before.price }, requested_state: { price }, outcome: "denied", detail: "Shopify variant/product identity mismatch" });
-      return { ok: false as const, message: "The selected variant does not belong to that product. Refresh the catalog before retrying." };
-    }
-    if (requiresTypedConfirmation(before.price, price) && data.confirmation !== confirmationPhrase("price", target, price)) {
-      await audit(ctx, { action: "price.update", target, before_state: { price: before.price }, requested_state: { price }, outcome: "denied", detail: "typed confirmation missing or mismatched" });
-      return { ok: false as const, message: "This is a large change. Type the confirmation phrase exactly to continue." };
-    }
-
-    await audit(ctx, { action: "price.update", target, before_state: { price: before.price }, requested_state: { price }, outcome: "attempted" });
-    let writeAttempted = false;
-    let catalogReadbackConfirmed = false;
-    try {
-      // The request may reach Shopify even if the response is lost. Treat any
-      // unconfirmed write attempt as potentially applied; never claim no change.
-      writeAttempted = true;
-      const res = await adminGraphql<{ productVariantsBulkUpdate: { productVariants: Array<{ id: string; price: string }> | null; userErrors: Array<{ message: string }> } }>(
-        `mutation($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
-          productVariantsBulkUpdate(productId: $productId, variants: $variants) { productVariants { id price } userErrors { message } }
-        }`,
-        { productId: data.productId, variants: [{ id: data.variantId, price }] },
-      );
-      const result = res.productVariantsBulkUpdate;
-      const after = result.productVariants?.[0]?.price;
-      if (result.userErrors.length || after !== price) {
-        throw new Error(result.userErrors[0]?.message ?? "Shopify did not confirm the new price.");
-      }
-      // A successful mutation response alone is insufficient: independently
-      // confirm the live catalog before writing a "succeeded" audit record.
-      const readback = await adminGraphql<{ productVariant: { price: string } | null }>(
-        `query($id: ID!) { productVariant(id: $id) { price } }`,
-        { id: data.variantId },
-      );
-      if (readback.productVariant?.price !== price) {
-        throw new Error("Independent catalog price readback did not match the requested price.");
-      }
-      catalogReadbackConfirmed = true;
-      await audit(ctx, { action: "price.update", target, before_state: { price: before.price }, requested_state: { price }, outcome: "succeeded" });
-      const label = `${before.product.title} — ${before.title}`;
-      return { ok: true as const, before: before.price, after, message: priceChangeMessage(label, before.price, after) };
-    } catch (e) {
-      const reason = e instanceof Error ? e.message : "unknown";
-      // "unverified" is not a permitted database outcome. Store it in detail,
-      // preserving the exact four allowed outcomes without a risky migration.
-      const detail = `${writeAttempted ? "UNVERIFIED_SHOPIFY_WRITE: " : ""}${reason}`.slice(0, 200);
-      try {
-        await audit(ctx, { action: "price.update", target, before_state: { price: before.price }, requested_state: { price }, outcome: "failed", detail });
-      } catch {
-        return {
-          ok: false as const,
-          message: writeAttempted
-            ? "A Shopify price write may have occurred, and the audit receipt could not be saved. Check Shopify Admin before retrying."
-            : "Audit logging is unavailable. No price change was attempted.",
-        };
-      }
-      return {
-        ok: false as const,
-        message: catalogReadbackConfirmed
-          ? "Shopify confirmed the catalog price, but the final audit receipt could not be saved. Check Shopify Admin and the activity log before retrying."
-          : writeAttempted
-            ? "A Shopify price write was attempted, but the live price was not verified. It may have changed; check Shopify Admin before retrying."
-            : storeError(e),
-      };
-    }
-  });
-
 export const listMerchantOrders = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -193,7 +134,7 @@ export const listMerchantOrders = createServerFn({ method: "POST" })
 /** Admin-only, audited reveal of customer contact details for one order. */
 export const revealOrderCustomer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ orderId: z.string().regex(ORDER_GID), reason: z.string().trim().min(5).max(200) }).parse)
+  .validator(z.object({ orderId: z.string().regex(ORDER_GID), reason: z.string().trim().min(5).max(200) }))
   .handler(async ({ data, context }) => {
     const ctx = context as Ctx;
     await assertMerchant(ctx);
@@ -222,12 +163,12 @@ export const listAuditLog = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error("Could not read the activity log.");
-    return data ?? [];
+    return data as Array<{ id: string; action: string; target: string; before_state: Json | null; requested_state: Json | null; outcome: string; detail: string | null; created_at: string }>;
   });
 
 export const createVendorInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ label: z.string().trim().min(2).max(120) }).parse)
+  .validator(z.object({ label: z.string().trim().min(2).max(120) }))
   .handler(async ({ data, context }) => {
     await assertMerchant(context as Ctx);
     const { data: code, error } = await context.supabase.rpc("create_merchant_invite", { _label: data.label });
@@ -237,8 +178,18 @@ export const createVendorInvite = createServerFn({ method: "POST" })
 
 export const redeemVendorInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ code: z.string().trim().regex(/^[0-9a-f]{36}$/) }).parse)
+  .validator(z.object({ code: z.string().trim().regex(/^[0-9a-f]{36}$/) }))
   .handler(async ({ data, context }) => {
     const { data: ok, error } = await context.supabase.rpc("redeem_merchant_invite", { _code: data.code });
     return { ok: !error && ok === true };
+  });
+
+
+export const readMerchantPaidReportReadiness = createServerFn({ method: "POST" })
+  .validator(auth)
+  .handler(async ({ data }) => {
+    const { requireMerchant } = await import("./portal.server");
+    await requireMerchant(data.authAccessToken);
+    const { getPaidReportReadiness } = await import("./paid-report-readiness.server");
+    return getPaidReportReadiness();
   });

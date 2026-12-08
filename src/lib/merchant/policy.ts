@@ -1,4 +1,5 @@
 import { NOTICE_OFFERS } from "../notice-offers";
+import { REPORT_OFFERS } from "../commerce/report-catalog";
 
 /** Pure merchant-portal guards. No I/O. Server functions must call these before any Shopify write. */
 
@@ -8,9 +9,13 @@ export const ORDER_GID = /^gid:\/\/shopify\/Order\/[1-9][0-9]*$/;
 export type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 
 /** SKUs that may never be activated until paid-order AND delivery proof exist. */
-export const LAUNCH_HOLD_SKUS: readonly string[] = Object.values(NOTICE_OFFERS)
-  .filter((o) => !o.readyForSale)
-  .map((o) => o.sku);
+export const LAUNCH_HOLD_SKUS: readonly string[] = [
+  ...new Set([
+    ...Object.values(NOTICE_OFFERS).filter((o) => !o.readyForSale).map((o) => o.sku),
+    // All personalized report SKUs remain held until exact live buyer-to-PDF proof.
+    ...Object.values(REPORT_OFFERS).map((o) => o.sku),
+  ]),
+];
 
 export function validatePrice(price: string): string | null {
   if (!/^(?:0|[1-9][0-9]{0,5})\.[0-9]{2}$/.test(price)) return null;
@@ -25,19 +30,6 @@ export function canSetStatus(next: ProductStatus, variantSkus: readonly (string 
   const held = variantSkus.find((s) => s && LAUNCH_HOLD_SKUS.includes(s));
   if (held) return { allowed: false, reason: `${held} is on launch hold until paid-order and delivery proof exist.` };
   return { allowed: true };
-}
-
-/** Readback identities must match both caller targets before an Admin write. */
-export function variantBelongsToProduct(
-  actualVariantId: string,
-  actualProductId: string,
-  requestedVariantId: string,
-  requestedProductId: string,
-): boolean {
-  return VARIANT_GID.test(actualVariantId)
-    && PRODUCT_GID.test(actualProductId)
-    && actualVariantId === requestedVariantId
-    && actualProductId === requestedProductId;
 }
 
 /** Exact-phrase confirmation the merchant must type; binds the confirmation to the specific change. */

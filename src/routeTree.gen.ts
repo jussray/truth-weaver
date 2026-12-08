@@ -24,14 +24,20 @@ import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated/fulfillment'
+import { Route as AuthenticatedOwnerToolsRouteImport } from './routes/_authenticated/owner-tools'
 import { Route as AuthenticatedVendorInviteRouteImport } from './routes/_authenticated/vendor-invite'
+import { Route as GuidesPhiladelphiaEvictionNoticeRouteImport } from './routes/guides.philadelphia-eviction-notice'
 import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
 import { Route as MerchantAuditLogRouteImport } from './routes/merchant.audit-log'
+import { Route as MerchantManageRouteImport } from './routes/merchant.manage'
 import { Route as MerchantOrdersRouteImport } from './routes/merchant.orders'
 import { Route as MerchantProductsRouteImport } from './routes/merchant.products'
 import { Route as ProductHandleRouteImport } from './routes/product.$handle'
+import { Route as AuthenticatedDashboardLeadsRouteImport } from './routes/_authenticated/dashboard.leads'
 import { Route as AuthenticatedIssuesIssueIdRouteImport } from './routes/_authenticated/issues.$issueId'
 import { Route as AuthenticatedIssuesNewRouteImport } from './routes/_authenticated/issues.new'
+import { Route as ApiPublicShopifyOrdersPaidRouteImport } from './routes/api/public/shopify/orders-paid'
+import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -108,11 +114,22 @@ const AuthenticatedFulfillmentRoute =
     path: '/fulfillment',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOwnerToolsRoute = AuthenticatedOwnerToolsRouteImport.update({
+  id: '/owner-tools',
+  path: '/owner-tools',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVendorInviteRoute =
   AuthenticatedVendorInviteRouteImport.update({
     id: '/vendor-invite',
     path: '/vendor-invite',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const GuidesPhiladelphiaEvictionNoticeRoute =
+  GuidesPhiladelphiaEvictionNoticeRouteImport.update({
+    id: '/guides/philadelphia-eviction-notice',
+    path: '/guides/philadelphia-eviction-notice',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const MerchantIndexRoute = MerchantIndexRouteImport.update({
   id: '/',
@@ -122,6 +139,11 @@ const MerchantIndexRoute = MerchantIndexRouteImport.update({
 const MerchantAuditLogRoute = MerchantAuditLogRouteImport.update({
   id: '/audit-log',
   path: '/audit-log',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantManageRoute = MerchantManageRouteImport.update({
+  id: '/manage',
+  path: '/manage',
   getParentRoute: () => MerchantRoute,
 } as any)
 const MerchantOrdersRoute = MerchantOrdersRouteImport.update({
@@ -139,6 +161,12 @@ const ProductHandleRoute = ProductHandleRouteImport.update({
   path: '/product/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardLeadsRoute =
+  AuthenticatedDashboardLeadsRouteImport.update({
+    id: '/leads',
+    path: '/leads',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedIssuesIssueIdRoute =
   AuthenticatedIssuesIssueIdRouteImport.update({
     id: '/issues/$issueId',
@@ -149,6 +177,17 @@ const AuthenticatedIssuesNewRoute = AuthenticatedIssuesNewRouteImport.update({
   id: '/issues/new',
   path: '/issues/new',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPublicShopifyOrdersPaidRoute =
+  ApiPublicShopifyOrdersPaidRouteImport.update({
+    id: '/api/public/shopify/orders-paid',
+    path: '/api/public/shopify/orders-paid',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
+  id: '/api/public/stripe/webhook',
+  path: '/api/public/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -164,16 +203,22 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
+  '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
+  '/merchant/manage': typeof MerchantManageRoute
   '/merchant/orders': typeof MerchantOrdersRoute
   '/merchant/products': typeof MerchantProductsRoute
   '/product/$handle': typeof ProductHandleRoute
   '/merchant/': typeof MerchantIndexRoute
+  '/dashboard/leads': typeof AuthenticatedDashboardLeadsRoute
   '/issues/$issueId': typeof AuthenticatedIssuesIssueIdRoute
   '/issues/new': typeof AuthenticatedIssuesNewRoute
+  '/api/public/shopify/orders-paid': typeof ApiPublicShopifyOrdersPaidRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -187,16 +232,22 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
+  '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
+  '/merchant/manage': typeof MerchantManageRoute
   '/merchant/orders': typeof MerchantOrdersRoute
   '/merchant/products': typeof MerchantProductsRoute
   '/product/$handle': typeof ProductHandleRoute
   '/merchant': typeof MerchantIndexRoute
+  '/dashboard/leads': typeof AuthenticatedDashboardLeadsRoute
   '/issues/$issueId': typeof AuthenticatedIssuesIssueIdRoute
   '/issues/new': typeof AuthenticatedIssuesNewRoute
+  '/api/public/shopify/orders-paid': typeof ApiPublicShopifyOrdersPaidRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -213,16 +264,22 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
-  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/_authenticated/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/_authenticated/vendor-invite': typeof AuthenticatedVendorInviteRoute
+  '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
+  '/merchant/manage': typeof MerchantManageRoute
   '/merchant/orders': typeof MerchantOrdersRoute
   '/merchant/products': typeof MerchantProductsRoute
   '/product/$handle': typeof ProductHandleRoute
   '/merchant/': typeof MerchantIndexRoute
+  '/_authenticated/dashboard/leads': typeof AuthenticatedDashboardLeadsRoute
   '/_authenticated/issues/$issueId': typeof AuthenticatedIssuesIssueIdRoute
   '/_authenticated/issues/new': typeof AuthenticatedIssuesNewRoute
+  '/api/public/shopify/orders-paid': typeof ApiPublicShopifyOrdersPaidRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -241,14 +298,20 @@ export interface FileRouteTypes {
     | '/account'
     | '/dashboard'
     | '/fulfillment'
+    | '/owner-tools'
     | '/vendor-invite'
+    | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
+    | '/merchant/manage'
     | '/merchant/orders'
     | '/merchant/products'
     | '/product/$handle'
     | '/merchant/'
+    | '/dashboard/leads'
     | '/issues/$issueId'
     | '/issues/new'
+    | '/api/public/shopify/orders-paid'
+    | '/api/public/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -264,14 +327,20 @@ export interface FileRouteTypes {
     | '/account'
     | '/dashboard'
     | '/fulfillment'
+    | '/owner-tools'
     | '/vendor-invite'
+    | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
+    | '/merchant/manage'
     | '/merchant/orders'
     | '/merchant/products'
     | '/product/$handle'
     | '/merchant'
+    | '/dashboard/leads'
     | '/issues/$issueId'
     | '/issues/new'
+    | '/api/public/shopify/orders-paid'
+    | '/api/public/stripe/webhook'
   id:
     | '__root__'
     | '/'
@@ -289,14 +358,20 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/dashboard'
     | '/_authenticated/fulfillment'
+    | '/_authenticated/owner-tools'
     | '/_authenticated/vendor-invite'
+    | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
+    | '/merchant/manage'
     | '/merchant/orders'
     | '/merchant/products'
     | '/product/$handle'
     | '/merchant/'
+    | '/_authenticated/dashboard/leads'
     | '/_authenticated/issues/$issueId'
     | '/_authenticated/issues/new'
+    | '/api/public/shopify/orders-paid'
+    | '/api/public/stripe/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -312,7 +387,10 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   SignupRoute: typeof SignupRoute
   SourcesRoute: typeof SourcesRoute
+  GuidesPhiladelphiaEvictionNoticeRoute: typeof GuidesPhiladelphiaEvictionNoticeRoute
   ProductHandleRoute: typeof ProductHandleRoute
+  ApiPublicShopifyOrdersPaidRoute: typeof ApiPublicShopifyOrdersPaidRoute
+  ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -422,12 +500,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFulfillmentRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/owner-tools': {
+      id: '/_authenticated/owner-tools'
+      path: '/owner-tools'
+      fullPath: '/owner-tools'
+      preLoaderRoute: typeof AuthenticatedOwnerToolsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vendor-invite': {
       id: '/_authenticated/vendor-invite'
       path: '/vendor-invite'
       fullPath: '/vendor-invite'
       preLoaderRoute: typeof AuthenticatedVendorInviteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/guides/philadelphia-eviction-notice': {
+      id: '/guides/philadelphia-eviction-notice'
+      path: '/guides/philadelphia-eviction-notice'
+      fullPath: '/guides/philadelphia-eviction-notice'
+      preLoaderRoute: typeof GuidesPhiladelphiaEvictionNoticeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/merchant/': {
       id: '/merchant/'
@@ -441,6 +533,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-log'
       fullPath: '/merchant/audit-log'
       preLoaderRoute: typeof MerchantAuditLogRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/merchant/manage': {
+      id: '/merchant/manage'
+      path: '/manage'
+      fullPath: '/merchant/manage'
+      preLoaderRoute: typeof MerchantManageRouteImport
       parentRoute: typeof MerchantRoute
     }
     '/merchant/orders': {
@@ -464,6 +563,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard/leads': {
+      id: '/_authenticated/dashboard/leads'
+      path: '/leads'
+      fullPath: '/dashboard/leads'
+      preLoaderRoute: typeof AuthenticatedDashboardLeadsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/issues/$issueId': {
       id: '/_authenticated/issues/$issueId'
       path: '/issues/$issueId'
@@ -478,13 +584,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIssuesNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/shopify/orders-paid': {
+      id: '/api/public/shopify/orders-paid'
+      path: '/api/public/shopify/orders-paid'
+      fullPath: '/api/public/shopify/orders-paid'
+      preLoaderRoute: typeof ApiPublicShopifyOrdersPaidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/stripe/webhook': {
+      id: '/api/public/stripe/webhook'
+      path: '/api/public/stripe/webhook'
+      fullPath: '/api/public/stripe/webhook'
+      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedDashboardRouteChildren {
+  AuthenticatedDashboardLeadsRoute: typeof AuthenticatedDashboardLeadsRoute
+}
+
+const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
+  {
+    AuthenticatedDashboardLeadsRoute: AuthenticatedDashboardLeadsRoute,
+  }
+
+const AuthenticatedDashboardRouteWithChildren =
+  AuthenticatedDashboardRoute._addFileChildren(
+    AuthenticatedDashboardRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
-  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
   AuthenticatedFulfillmentRoute: typeof AuthenticatedFulfillmentRoute
+  AuthenticatedOwnerToolsRoute: typeof AuthenticatedOwnerToolsRoute
   AuthenticatedVendorInviteRoute: typeof AuthenticatedVendorInviteRoute
   AuthenticatedIssuesIssueIdRoute: typeof AuthenticatedIssuesIssueIdRoute
   AuthenticatedIssuesNewRoute: typeof AuthenticatedIssuesNewRoute
@@ -492,8 +627,9 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
-  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
   AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRoute,
+  AuthenticatedOwnerToolsRoute: AuthenticatedOwnerToolsRoute,
   AuthenticatedVendorInviteRoute: AuthenticatedVendorInviteRoute,
   AuthenticatedIssuesIssueIdRoute: AuthenticatedIssuesIssueIdRoute,
   AuthenticatedIssuesNewRoute: AuthenticatedIssuesNewRoute,
@@ -504,6 +640,7 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface MerchantRouteChildren {
   MerchantAuditLogRoute: typeof MerchantAuditLogRoute
+  MerchantManageRoute: typeof MerchantManageRoute
   MerchantOrdersRoute: typeof MerchantOrdersRoute
   MerchantProductsRoute: typeof MerchantProductsRoute
   MerchantIndexRoute: typeof MerchantIndexRoute
@@ -511,6 +648,7 @@ interface MerchantRouteChildren {
 
 const MerchantRouteChildren: MerchantRouteChildren = {
   MerchantAuditLogRoute: MerchantAuditLogRoute,
+  MerchantManageRoute: MerchantManageRoute,
   MerchantOrdersRoute: MerchantOrdersRoute,
   MerchantProductsRoute: MerchantProductsRoute,
   MerchantIndexRoute: MerchantIndexRoute,
@@ -533,7 +671,10 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   SignupRoute: SignupRoute,
   SourcesRoute: SourcesRoute,
+  GuidesPhiladelphiaEvictionNoticeRoute: GuidesPhiladelphiaEvictionNoticeRoute,
   ProductHandleRoute: ProductHandleRoute,
+  ApiPublicShopifyOrdersPaidRoute: ApiPublicShopifyOrdersPaidRoute,
+  ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

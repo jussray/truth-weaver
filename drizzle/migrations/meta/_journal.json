@@ -8,6 +8,34 @@
       "when": 1792258359081,
       "tag": "0000_merchant_vendor_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793768740838,
+      "tag": "0001_tw_paid_order_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794896189051,
+      "tag": "0002_tw_snapshot_generation_reservation",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796228345788,
+      "tag": "0003_tw_inquiries",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796228369668,
+      "tag": "0004_tw_inquiries_access",
+      "breakpoints": true
     }
   ]
 }
