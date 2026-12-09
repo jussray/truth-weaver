@@ -141,7 +141,7 @@ test("shop explains the free sign-in requirement and has accessible image-free p
   });
   await page.goto("/shop");
   const intro = page.getByTestId("shop-intro");
-  await expect(intro).toContainText(/Sign in to a free account to (?:use|upload a paper to) the Notice Analyzer\b/);
+  await expect(intro).toContainText("Sign in to a free account to upload a paper to the Notice Analyzer");
   await expect(intro.getByRole("link", { name: "Review a legal notice" })).toHaveAttribute("href", "/notice-analyzer");
   await expect(page.getByRole("link", { name: `View ${multiVariantProduct.title}` })).toBeVisible(pageLoad);
   await expect(page.locator("[data-product-card]").getByTestId("product-text-cover")).toContainText(multiVariantProduct.title);
