@@ -107,7 +107,7 @@ function NoticeAnalyzerPage() {
     }
     // A rejected or canceled replacement must never erase a previously drafted notice.
     // A valid replacement revokes consent while it is being read on the device.
-    // A rejected scan stays blocking until a later file loads clearly or the visitor edits the text.
+    // A rejected scan stays blocking until a later PDF or image is successfully read.
     setResult(null);
     setConsent(false);
     setFilePending(true);
@@ -120,7 +120,6 @@ function NoticeAnalyzerPage() {
         const text = await file.text();
         if (text.length > NOTICE_TEXT_MAX) throw new Error("Notice text is over the 25,000-character limit.");
         updateField("noticeText", text);
-        setScanRejected("");
         setFileMessage(`Loaded ${file.name}. Review the text before analysis.`);
       } else if (isImage) {
         const { ocrNoticeImage } = await import("@/lib/ocr-notice");
@@ -145,8 +144,8 @@ function NoticeAnalyzerPage() {
         }
       }
     } catch (cause) {
-      if (cause instanceof Error && cause.name === "OcrUnreadableError") {
-        setScanRejected(cause.message);
+      if (isPdf || isImage) {
+        setScanRejected(cause instanceof Error ? cause.message : "The scan could not be read. Upload a clearer PDF or photo.");
         setFileMessage("Scan rejected. Nothing was analyzed.");
         return;
       }
@@ -325,7 +324,7 @@ function NoticeAnalyzerPage() {
                 <div data-testid="ocr-retake" role="alert" className="mt-3 flex gap-3 rounded-xl border border-danger/60 bg-danger/10 p-4 text-sm text-parchment">
                   <AlertTriangle className="h-5 w-5 shrink-0 text-danger" aria-hidden />
                   <div>
-                    <p className="font-bold text-danger">Retake required — scan too blurry</p>
+                    <p className="font-bold text-danger">Retake required — scan unreadable</p>
                     <p className="mt-1 leading-6">{scanRejected}</p>
                   </div>
                 </div>
@@ -338,7 +337,6 @@ function NoticeAnalyzerPage() {
                 rows={14}
                 value={form.noticeText}
                 onChange={(event) => {
-                  setScanRejected("");
                   updateField("noticeText", event.currentTarget.value);
                 }}
                 placeholder="Paste the notice text here..."

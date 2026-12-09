@@ -125,3 +125,26 @@ test("a failed local file read preserves the previous draft but requires renewed
   await expect(page.getByTestId("notice-consent")).not.toBeChecked();
   await expect(page.getByTestId("analyze-notice")).toBeDisabled();
 });
+
+
+test("a rejected scan stays blocked after pasted text or a text upload until a readable PDF replaces it", async ({ page }) => {
+  await page.goto("/notice-analyzer");
+  const input = page.locator('input[type="file"]');
+  await expect(input).toBeEnabled({ timeout: 20_000 });
+  await input.setInputFiles({ name: "broken.pdf", mimeType: "application/pdf", buffer: Buffer.from("invalid PDF") });
+  await expect(page.getByTestId("ocr-retake")).toBeVisible({ timeout: 60_000 });
+  const text = "Synthetic notice: a response is requested by November 1, 2026. No private details.";
+  await page.getByTestId("notice-text").fill(text);
+  await page.getByTestId("notice-consent").check();
+  await expect(page.getByTestId("analyze-notice")).toBeDisabled();
+  await input.setInputFiles({ name: "draft.txt", mimeType: "text/plain", buffer: Buffer.from(text) });
+  await expect(page.getByTestId("notice-file-status")).toContainText("Loaded draft.txt");
+  await page.getByTestId("notice-consent").check();
+  await expect(page.getByTestId("ocr-retake")).toBeVisible();
+  await expect(page.getByTestId("analyze-notice")).toBeDisabled();
+  await input.setInputFiles({ name: "clear.pdf", mimeType: "application/pdf", buffer: textPdf("NOTICE RECEIVED OCTOBER 20 2026 PLEASE RESPOND BY NOVEMBER 1 2026") });
+  await expect(page.getByTestId("notice-file-status")).toContainText("Loaded clear.pdf", { timeout: 20_000 });
+  await expect(page.getByTestId("ocr-retake")).toHaveCount(0);
+  await expect(page.getByTestId("notice-consent")).not.toBeChecked();
+  await expect(page.getByTestId("analysis-result")).toHaveCount(0);
+});

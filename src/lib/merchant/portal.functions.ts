@@ -49,6 +49,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { ORDER_GID, redactOrder } from "./policy";
+import type { MerchantAuditOutcome } from "./audit-contract";
 
 /* Every handler re-checks the merchant role server-side. The route guard is UX only. */
 
@@ -61,7 +62,7 @@ async function assertMerchant({ supabase, userId }: Ctx) {
 
 async function audit(
   ctx: Ctx,
-  row: { action: string; target: string; before_state?: Json; requested_state?: Json; outcome: string; detail?: string },
+  row: { action: string; target: string; before_state?: Json; requested_state?: Json; outcome: MerchantAuditOutcome; detail?: string },
 ) {
   // The browser's authenticated Supabase client has no audit INSERT permission.
   // Recheck the role before a trusted server-only insert; never grant browser writes.

@@ -125,6 +125,38 @@ describe("Truth Weaver merchant isolation", () => {
     expect(mocks.auditInsert.mock.calls[1]?.[0]?.outcome).toBe("succeeded");
   });
 
+  it.each(["wrong identity", "wrong price", "readback error", "mutation transport error"])(
+    "records a schema-valid ambiguous price receipt without retrying: %s", async (mode) => {
+      merchantSession();
+      mocks.graphql.mockResolvedValueOnce({ productVariant: {
+        id: variantId, sku: "OTHER", price: "20.00", product: { id: productId },
+      } });
+      if (mode === "mutation transport error") {
+        mocks.graphql.mockRejectedValueOnce(new Error("connection closed"));
+      } else {
+        mocks.graphql.mockResolvedValueOnce({ productVariantsBulkUpdate: {
+          productVariants: [{ id: variantId, price: "22.00" }], userErrors: [],
+        } });
+        if (mode === "readback error") {
+          mocks.graphql.mockRejectedValueOnce(new Error("readback unavailable"));
+        } else {
+          mocks.graphql.mockResolvedValueOnce({ productVariant: {
+            id: mode === "wrong identity" ? "gid://shopify/ProductVariant/999" : variantId,
+            sku: "OTHER", price: mode === "wrong price" ? "21.00" : "22.00",
+            product: { id: productId },
+          } });
+        }
+      }
+      await expect(updateMerchantVariantPrice(
+        "valid", productId, variantId, "22.00",
+        confirmationPhrase("price", variantId, "22.00"), "20.00",
+      )).rejects.toThrow("Provider price readback not verified");
+      expect(mocks.auditInsert.mock.calls.map(([row]) => row.outcome)).toEqual(["attempted", "failed"]);
+      expect(mocks.auditInsert.mock.calls[1]?.[0]?.detail).toContain("UNVERIFIED_SHOPIFY_WRITE");
+      expect(mocks.graphql).toHaveBeenCalledTimes(mode === "mutation transport error" ? 2 : 3);
+    },
+  );
+
   it("blocks stale Shopify status overwrite before audit or mutation", async () => {
     merchantSession();
     mocks.graphql.mockResolvedValueOnce({ product: {

@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { adminGraphql } from "./admin.server";
+import type { MerchantAuditOutcome } from "./audit-contract";
 import { canSetStatus, confirmationPhrase, PRODUCT_GID, VARIANT_GID, validatePrice, type ProductStatus } from "./policy";
 
 /**
@@ -31,7 +32,7 @@ export async function requireMerchant(token: string): Promise<Merchant> {
   return { userId: data.user.id };
 }
 
-async function audit(userId: string, action: string, target: string, outcome: "attempted" | "succeeded" | "failed", detail: string) {
+async function audit(userId: string, action: string, target: string, outcome: MerchantAuditOutcome, detail: string) {
   const { error } = await supabaseAdmin.from("merchant_audit_log").insert({
     actor_id: userId, action, target, before_state: null, requested_state: null, outcome, detail,
   });
@@ -124,16 +125,24 @@ export async function updateMerchantVariantPrice(
   }
   if (previous.price === price) return { verified: true, unchanged: true, price };
   await audit(merchant.userId, "variant_price", variantId, "attempted", "Requested price " + price + " USD");
-  const changed = await adminGraphql<PriceResponse>(PRICE_WRITE, {
-    productId, variants: [{ id: variantId, price }],
-  });
-  const payload = changed.productVariantsBulkUpdate;
-  if (payload.userErrors.length || !payload.productVariants?.some(v => v.id === variantId)) {
-    await audit(merchant.userId, "variant_price", variantId, "failed", "Provider rejected price change.");
-    throw new Error("Shopify rejected the price change.");
-  }
-  const verified = (await adminGraphql<VariantResponse>(VARIANT, { id: variantId })).productVariant;
-  if (!verified || verified.product.id !== productId || verified.price !== price) {
+  // A transport or readback error can occur after Shopify has applied a write.
+  // Record ambiguity using a schema-valid failed receipt; never retry automatically.
+  let verified: VariantResponse["productVariant"];
+  try {
+    const changed = await adminGraphql<PriceResponse>(PRICE_WRITE, {
+      productId, variants: [{ id: variantId, price }],
+    });
+    const payload = changed.productVariantsBulkUpdate;
+    if (payload.userErrors.length || !payload.productVariants?.some(v => v.id === variantId)) {
+      throw new Error("Provider mutation response did not confirm the requested variant.");
+    }
+    verified = (await adminGraphql<VariantResponse>(VARIANT, { id: variantId })).productVariant;
+    if (!verified || verified.id !== variantId || verified.product.id !== productId || verified.price !== price) {
+      throw new Error("Provider price readback not verified.");
+    }
+  } catch {
+    await audit(merchant.userId, "variant_price", variantId, "failed",
+      "UNVERIFIED_SHOPIFY_WRITE: requested " + price + " USD; refresh catalog before retrying.");
     throw new Error("Provider price readback not verified. Do not retry automatically.");
   }
   await audit(merchant.userId, "variant_price", variantId, "succeeded", "Price readback " + price + " USD");
