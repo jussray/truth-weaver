@@ -14,18 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      tw_account_preferences: {
-        Row: { user_id: string; newsletter_opt_in: boolean; analytics_opt_in: boolean; updated_at: string }
-        Insert: { user_id: string; newsletter_opt_in?: boolean; analytics_opt_in?: boolean; updated_at?: string }
-        Update: { user_id?: string; newsletter_opt_in?: boolean; analytics_opt_in?: boolean; updated_at?: string }
-        Relationships: []
-      }
-      tw_workspace_activity: {
-        Row: { user_id: string; activity_day: string }
-        Insert: { user_id: string; activity_day?: string }
-        Update: { user_id?: string; activity_day?: string }
-        Relationships: []
-      }
       custody_events: {
         Row: {
           authority_decision_id: string | null
@@ -808,7 +796,6 @@ export type Database = {
           claim_nonce: string
           created_at: string
           failure_reason: string | null
-          jusspay_verified_at: string | null
           offers: string[]
           order_created_at: string
           order_gid: string
@@ -816,7 +803,7 @@ export type Database = {
           private_storage_key: string | null
           ready_at: string | null
           revoked_at: string | null
-          shopify_verified_at: string | null
+          shopify_verified_at: string
           status: string
           updated_at: string
           user_id: string
@@ -828,7 +815,6 @@ export type Database = {
           claim_nonce: string
           created_at?: string
           failure_reason?: string | null
-          jusspay_verified_at?: string | null
           offers: string[]
           order_created_at: string
           order_gid: string
@@ -836,7 +822,7 @@ export type Database = {
           private_storage_key?: string | null
           ready_at?: string | null
           revoked_at?: string | null
-          shopify_verified_at: string | null
+          shopify_verified_at: string
           status?: string
           updated_at?: string
           user_id: string
@@ -847,7 +833,6 @@ export type Database = {
           claim_nonce?: string
           created_at?: string
           failure_reason?: string | null
-          jusspay_verified_at?: string | null
           offers?: string[]
           order_created_at?: string
           order_gid?: string
@@ -855,7 +840,7 @@ export type Database = {
           private_storage_key?: string | null
           ready_at?: string | null
           revoked_at?: string | null
-          shopify_verified_at?: string | null
+          shopify_verified_at?: string
           status?: string
           updated_at?: string
           user_id?: string
@@ -930,438 +915,6 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
-      }
-      tw_deepdive_entitlements: {
-        Row: {
-          auth_user_id: string
-          created_at: string
-          expires_at: string | null
-          granted_at: string
-          offer: string
-          order_gid: string
-          revoked_at: string | null
-          shopify_verified_at: string
-          variant_gid: string
-        }
-        Insert: {
-          auth_user_id: string
-          created_at?: string
-          expires_at?: string | null
-          granted_at?: string
-          offer?: string
-          order_gid: string
-          revoked_at?: string | null
-          shopify_verified_at: string
-          variant_gid: string
-        }
-        Update: {
-          auth_user_id?: string
-          created_at?: string
-          expires_at?: string | null
-          granted_at?: string
-          offer?: string
-          order_gid?: string
-          revoked_at?: string | null
-          shopify_verified_at?: string
-          variant_gid?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_deepdive_entitlements_auth_user_id_fkey"
-            columns: ["auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_shopify_customer_bindings"
-            referencedColumns: ["auth_user_id"]
-          },
-        ]
-      }
-      tw_deepdive_followup_reservations: {
-        Row: {
-          auth_user_id: string
-          order_gid: string
-          reserved_at: string
-          sequence: number
-        }
-        Insert: {
-          auth_user_id: string
-          order_gid: string
-          reserved_at?: string
-          sequence: number
-        }
-        Update: {
-          auth_user_id?: string
-          order_gid?: string
-          reserved_at?: string
-          sequence?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_deepdive_followup_reservation_owner_fk"
-            columns: ["order_gid", "auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_deepdive_entitlements"
-            referencedColumns: ["order_gid", "auth_user_id"]
-          },
-        ]
-      }
-      tw_deepdive_followups: {
-        Row: {
-          answer: string
-          auth_user_id: string
-          created_at: string
-          id: string
-          order_gid: string
-          question: string
-          sequence: number
-          uncertainties: string[]
-        }
-        Insert: {
-          answer: string
-          auth_user_id: string
-          created_at?: string
-          id?: string
-          order_gid: string
-          question: string
-          sequence: number
-          uncertainties?: string[]
-        }
-        Update: {
-          answer?: string
-          auth_user_id?: string
-          created_at?: string
-          id?: string
-          order_gid?: string
-          question?: string
-          sequence?: number
-          uncertainties?: string[]
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_deepdive_followup_owner_fk"
-            columns: ["order_gid", "auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_deepdive_entitlements"
-            referencedColumns: ["order_gid", "auth_user_id"]
-          },
-          {
-            foreignKeyName: "tw_deepdive_followup_slot_fk"
-            columns: ["order_gid", "sequence"]
-            isOneToOne: false
-            referencedRelation: "tw_deepdive_followup_reservations"
-            referencedColumns: ["order_gid", "sequence"]
-          },
-        ]
-      }
-      tw_deepdive_generation_reservations: {
-        Row: {
-          auth_user_id: string
-          order_gid: string
-          reserved_at: string
-        }
-        Insert: {
-          auth_user_id: string
-          order_gid: string
-          reserved_at?: string
-        }
-        Update: {
-          auth_user_id?: string
-          order_gid?: string
-          reserved_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_deepdive_generation_owner_fk"
-            columns: ["order_gid", "auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_deepdive_entitlements"
-            referencedColumns: ["order_gid", "auth_user_id"]
-          },
-          {
-            foreignKeyName: "tw_deepdive_generation_reservations_order_gid_fkey"
-            columns: ["order_gid"]
-            isOneToOne: true
-            referencedRelation: "tw_deepdive_entitlements"
-            referencedColumns: ["order_gid"]
-          },
-        ]
-      }
-      tw_deepdive_report_locations: {
-        Row: {
-          auth_user_id: string
-          created_at: string
-          followups_through: number
-          media_type: string
-          order_gid: string
-          private_storage_key: string
-          version: number
-        }
-        Insert: {
-          auth_user_id: string
-          created_at?: string
-          followups_through?: number
-          media_type: string
-          order_gid: string
-          private_storage_key: string
-          version: number
-        }
-        Update: {
-          auth_user_id?: string
-          created_at?: string
-          followups_through?: number
-          media_type?: string
-          order_gid?: string
-          private_storage_key?: string
-          version?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_deepdive_report_owner_fk"
-            columns: ["order_gid", "auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_deepdive_entitlements"
-            referencedColumns: ["order_gid", "auth_user_id"]
-          },
-        ]
-      }
-      tw_premium_entitlements: {
-        Row: {
-          auth_user_id: string
-          created_at: string
-          expires_at: string | null
-          granted_at: string
-          offer: string
-          order_gid: string
-          revoked_at: string | null
-          shopify_verified_at: string
-          variant_gid: string
-        }
-        Insert: {
-          auth_user_id: string
-          created_at?: string
-          expires_at?: string | null
-          granted_at?: string
-          offer?: string
-          order_gid: string
-          revoked_at?: string | null
-          shopify_verified_at: string
-          variant_gid: string
-        }
-        Update: {
-          auth_user_id?: string
-          created_at?: string
-          expires_at?: string | null
-          granted_at?: string
-          offer?: string
-          order_gid?: string
-          revoked_at?: string | null
-          shopify_verified_at?: string
-          variant_gid?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_premium_entitlements_auth_user_id_fkey"
-            columns: ["auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_shopify_customer_bindings"
-            referencedColumns: ["auth_user_id"]
-          },
-        ]
-      }
-      tw_premium_provenance: {
-        Row: {
-          auth_user_id: string
-          context_note: string | null
-          created_at: string
-          document_title: string | null
-          document_type: string | null
-          generated_at: string | null
-          id: string
-          issuer: string | null
-          kind: string
-          order_gid: string
-          report_version: number | null
-          round: number
-          seq: number
-          text_chars: number | null
-        }
-        Insert: {
-          auth_user_id: string
-          context_note?: string | null
-          created_at?: string
-          document_title?: string | null
-          document_type?: string | null
-          generated_at?: string | null
-          id?: string
-          issuer?: string | null
-          kind: string
-          order_gid: string
-          report_version?: number | null
-          round: number
-          text_chars?: number | null
-        }
-        Update: {
-          auth_user_id?: string
-          context_note?: string | null
-          created_at?: string
-          document_title?: string | null
-          document_type?: string | null
-          generated_at?: string | null
-          id?: string
-          issuer?: string | null
-          kind?: string
-          order_gid?: string
-          report_version?: number | null
-          round?: number
-          text_chars?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_premium_provenance_owner_fk"
-            columns: ["order_gid", "auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_premium_entitlements"
-            referencedColumns: ["order_gid", "auth_user_id"]
-          },
-        ]
-      }
-      tw_premium_report_locations: {
-        Row: {
-          auth_user_id: string
-          created_at: string
-          media_type: string
-          order_gid: string
-          private_storage_key: string
-          round: number
-          scope: string
-          version: number
-        }
-        Insert: {
-          auth_user_id: string
-          created_at?: string
-          media_type: string
-          order_gid: string
-          private_storage_key: string
-          round: number
-          scope: string
-          version: number
-        }
-        Update: {
-          auth_user_id?: string
-          created_at?: string
-          media_type?: string
-          order_gid?: string
-          private_storage_key?: string
-          round?: number
-          scope?: string
-          version?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_premium_report_owner_fk"
-            columns: ["order_gid", "auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_premium_entitlements"
-            referencedColumns: ["order_gid", "auth_user_id"]
-          },
-        ]
-      }
-      tw_premium_round_reservations: {
-        Row: {
-          auth_user_id: string
-          order_gid: string
-          reserved_at: string
-          round: number
-        }
-        Insert: {
-          auth_user_id: string
-          order_gid: string
-          reserved_at?: string
-          round: number
-        }
-        Update: {
-          auth_user_id?: string
-          order_gid?: string
-          reserved_at?: string
-          round?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_premium_round_reservation_owner_fk"
-            columns: ["order_gid", "auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_premium_entitlements"
-            referencedColumns: ["order_gid", "auth_user_id"]
-          },
-        ]
-      }
-      tw_premium_rounds: {
-        Row: {
-          auth_user_id: string
-          context_note: string | null
-          created_at: string
-          document_title: string
-          document_type: string
-          generated_at: string
-          id: string
-          issuer: string
-          jurisdiction_detail: string
-          jurisdiction_type: string
-          order_gid: string
-          received_date: string
-          report_version: number
-          round: number
-          text_chars: number
-        }
-        Insert: {
-          auth_user_id: string
-          context_note?: string | null
-          created_at?: string
-          document_title?: string
-          document_type?: string
-          generated_at: string
-          id?: string
-          issuer?: string
-          jurisdiction_detail?: string
-          jurisdiction_type?: string
-          order_gid: string
-          received_date?: string
-          report_version: number
-          round: number
-          text_chars: number
-        }
-        Update: {
-          auth_user_id?: string
-          context_note?: string | null
-          created_at?: string
-          document_title?: string | null
-          document_type?: string
-          generated_at?: string
-          id?: string
-          issuer?: string
-          jurisdiction_detail?: string
-          jurisdiction_type?: string
-          order_gid?: string
-          received_date?: string
-          report_version?: number
-          round?: number
-          text_chars?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tw_premium_round_slot_fk"
-            columns: ["order_gid", "round"]
-            isOneToOne: false
-            referencedRelation: "tw_premium_round_reservations"
-            referencedColumns: ["order_gid", "round"]
-          },
-          {
-            foreignKeyName: "tw_premium_round_owner_fk"
-            columns: ["order_gid", "auth_user_id"]
-            isOneToOne: false
-            referencedRelation: "tw_premium_entitlements"
-            referencedColumns: ["order_gid", "auth_user_id"]
-          },
-        ]
       }
       tw_shopify_customer_bindings: {
         Row: {
@@ -1536,18 +1089,6 @@ export type Database = {
         Returns: boolean
       }
       redeem_merchant_invite: { Args: { _code: string }; Returns: boolean }
-      tw_claim_deepdive_followup: {
-        Args: { p_auth_user_id: string; p_order_gid: string }
-        Returns: number
-      }
-      tw_claim_premium_round: {
-        Args: { p_auth_user_id: string; p_order_gid: string }
-        Returns: number
-      }
-      tw_reserve_deepdive_generation: {
-        Args: { p_auth_user_id: string; p_order_gid: string }
-        Returns: boolean
-      }
       tw_reserve_snapshot_generation: {
         Args: { p_auth_user_id: string; p_order_gid: string }
         Returns: boolean
