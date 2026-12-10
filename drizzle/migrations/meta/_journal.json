@@ -36,6 +36,13 @@
       "when": 1796228369668,
       "tag": "0004_tw_inquiries_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796882950157,
+      "tag": "0005_tw_account_preferences_owner_access",
+      "breakpoints": true
     }
   ]
 }

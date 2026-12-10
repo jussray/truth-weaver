@@ -113,3 +113,6 @@ An explicit user instruction beginning with the standalone, case-insensitive tok
 - At the end of material work, update the existing authorized continuity receipt with exact scope and revision, evidence references, observed versus unverified results, failures/skips, rollback, and the smallest next action. If durable receipt storage is unavailable, return the checkpoint explicitly rather than claiming persistence.
 
 This extends the existing continuity system; it does not create a parallel OS, automatic listener, background execution, or override local product safety and governance.
+
+- Inquiry inbox operations use `src/lib/inquiry-inbox.ts` with verified session ownership and database-returned IDs; errors must never fall back to fabricated or browser-stored records, so cross-device persistence and owner isolation remain truthful.
+- The dashboard parent renders `Outlet`; dashboard content lives in its index route, so `/dashboard/leads` can render independently without changing the dashboard design.

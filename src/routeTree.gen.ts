@@ -33,6 +33,7 @@ import { Route as MerchantManageRouteImport } from './routes/merchant.manage'
 import { Route as MerchantOrdersRouteImport } from './routes/merchant.orders'
 import { Route as MerchantProductsRouteImport } from './routes/merchant.products'
 import { Route as ProductHandleRouteImport } from './routes/product.$handle'
+import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardLeadsRouteImport } from './routes/_authenticated/dashboard.leads'
 import { Route as AuthenticatedIssuesIssueIdRouteImport } from './routes/_authenticated/issues.$issueId'
 import { Route as AuthenticatedIssuesNewRouteImport } from './routes/_authenticated/issues.new'
@@ -161,6 +162,12 @@ const ProductHandleRoute = ProductHandleRouteImport.update({
   path: '/product/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardIndexRoute =
+  AuthenticatedDashboardIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardLeadsRoute =
   AuthenticatedDashboardLeadsRouteImport.update({
     id: '/leads',
@@ -217,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/leads': typeof AuthenticatedDashboardLeadsRoute
   '/issues/$issueId': typeof AuthenticatedIssuesIssueIdRoute
   '/issues/new': typeof AuthenticatedIssuesNewRoute
+  '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/api/public/shopify/orders-paid': typeof ApiPublicShopifyOrdersPaidRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
@@ -232,7 +240,6 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
-  '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
   '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/dashboard/leads': typeof AuthenticatedDashboardLeadsRoute
   '/issues/$issueId': typeof AuthenticatedIssuesIssueIdRoute
   '/issues/new': typeof AuthenticatedIssuesNewRoute
+  '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/api/public/shopify/orders-paid': typeof ApiPublicShopifyOrdersPaidRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/leads': typeof AuthenticatedDashboardLeadsRoute
   '/_authenticated/issues/$issueId': typeof AuthenticatedIssuesIssueIdRoute
   '/_authenticated/issues/new': typeof AuthenticatedIssuesNewRoute
+  '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/api/public/shopify/orders-paid': typeof ApiPublicShopifyOrdersPaidRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
@@ -310,6 +319,7 @@ export interface FileRouteTypes {
     | '/dashboard/leads'
     | '/issues/$issueId'
     | '/issues/new'
+    | '/dashboard/'
     | '/api/public/shopify/orders-paid'
     | '/api/public/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -325,7 +335,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sources'
     | '/account'
-    | '/dashboard'
     | '/fulfillment'
     | '/owner-tools'
     | '/vendor-invite'
@@ -339,6 +348,7 @@ export interface FileRouteTypes {
     | '/dashboard/leads'
     | '/issues/$issueId'
     | '/issues/new'
+    | '/dashboard'
     | '/api/public/shopify/orders-paid'
     | '/api/public/stripe/webhook'
   id:
@@ -370,6 +380,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/leads'
     | '/_authenticated/issues/$issueId'
     | '/_authenticated/issues/new'
+    | '/_authenticated/dashboard/'
     | '/api/public/shopify/orders-paid'
     | '/api/public/stripe/webhook'
   fileRoutesById: FileRoutesById
@@ -563,6 +574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard/': {
+      id: '/_authenticated/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/leads': {
       id: '/_authenticated/dashboard/leads'
       path: '/leads'
@@ -603,11 +621,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardLeadsRoute: typeof AuthenticatedDashboardLeadsRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
 }
 
 const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardLeadsRoute: AuthenticatedDashboardLeadsRoute,
+    AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   }
 
 const AuthenticatedDashboardRouteWithChildren =

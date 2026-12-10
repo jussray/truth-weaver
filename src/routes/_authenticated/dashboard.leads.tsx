@@ -15,24 +15,8 @@ import {
 } from "lucide-react";
 
 import { CounselPage, StateBox, WorkspaceNav, tw } from "@/components/counsel/page";
-import { supabase } from "@/integrations/supabase/client";
+import { loadInquiries, saveInquiry, changeInquiry, removeInquiry, type InquiryLead } from "@/lib/inquiry-inbox";
 import { createIssue } from "@/lib/counsel";
-
-export interface InquiryLead {
-  id: string;
-  client_name: string;
-  contact_email: string | null;
-  contact_phone: string | null;
-  category: "housing_urgent" | "debt_defense" | "legal_demand" | "contracts" | "general_legal_inquiry";
-  jurisdiction: string;
-  deadline_date: string | null;
-  summary: string;
-  urgency: "normal" | "urgent" | "critical";
-  status: "new" | "triaged" | "converted" | "dismissed";
-  epistemic_status: "ALLEGED_FACT";
-  converted_issue_id?: string | null;
-  created_at: string;
-}
 
 const CATEGORY_LABELS: Record<InquiryLead["category"], string> = {
   housing_urgent: "Housing & Eviction Defense",
@@ -41,39 +25,6 @@ const CATEGORY_LABELS: Record<InquiryLead["category"], string> = {
   contracts: "Contract / Lease Agreement",
   general_legal_inquiry: "General Legal Inquiry",
 };
-
-const LOCAL_STORAGE_KEY = "truth_weaver_tw_inquiries";
-
-const DEFAULT_INQUIRIES: InquiryLead[] = [
-  {
-    id: "inq-philadelphia-101",
-    client_name: "Philadelphia Tenant Intake",
-    contact_email: "tenant.intake@example.org",
-    contact_phone: "215-555-0192",
-    category: "housing_urgent",
-    jurisdiction: "Philadelphia, PA",
-    deadline_date: "2026-12-05",
-    summary: "Received 10-day notice to quit for alleged rent arrears. Landlord has no current Certificate of Rental Suitability on file with Philadelphia L&I.",
-    urgency: "critical",
-    status: "new",
-    epistemic_status: "ALLEGED_FACT",
-    created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
-  },
-  {
-    id: "inq-consumer-102",
-    client_name: "Consumer Debt Defense Client",
-    contact_email: "client102@example.org",
-    contact_phone: null,
-    category: "debt_defense",
-    jurisdiction: "Pennsylvania",
-    deadline_date: "2026-12-15",
-    summary: "Served with court summons and complaint by third-party debt buyer for credit account beyond Pennsylvania statute of limitations (42 Pa.C.S. § 5525).",
-    urgency: "urgent",
-    status: "new",
-    epistemic_status: "ALLEGED_FACT",
-    created_at: new Date(Date.now() - 3600000 * 24).toISOString(),
-  },
-];
 
 export const Route = createFileRoute("/_authenticated/dashboard/leads")({
   head: () => ({
@@ -107,55 +58,22 @@ function DashboardLeadsPage() {
   const [urgency, setUrgency] = useState<InquiryLead["urgency"]>("urgent");
   const [submitting, setSubmitting] = useState(false);
 
-  // Load inquiries on mount
   useEffect(() => {
-    async function loadInquiries() {
-      setLoading(true);
-      try {
-        const { data, error } = await supabase
-          /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-          .from("tw_inquiries" as any)
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        if (!error && data && data.length > 0) {
-          setLeads(data as unknown as InquiryLead[]);
-        } else {
-          // Fall back to localStorage or defaults
-          const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-          if (saved) {
-            try {
-              setLeads(JSON.parse(saved));
-            } catch {
-              setLeads(DEFAULT_INQUIRIES);
-            }
-          } else {
-            setLeads(DEFAULT_INQUIRIES);
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(DEFAULT_INQUIRIES));
-          }
-        }
-      } catch {
-        const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-        setLeads(saved ? JSON.parse(saved) : DEFAULT_INQUIRIES);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadInquiries();
+    let active = true;
+    void loadInquiries().then(data => {
+      if (active) setLeads(data);
+    }).catch(error => {
+      if (active) setFeedback({ kind: "error", text: error.message });
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
-
-  function saveLeads(updated: InquiryLead[]) {
-    setLeads(updated);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
-  }
 
   async function handleCreateInquiry(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setFeedback(null);
 
-    const newLead: InquiryLead = {
-      id: `tw_inq_${Date.now()}`,
+    const input: Omit<InquiryLead, "id" | "created_at"> = {
       client_name: clientName.trim(),
       contact_email: contactEmail.trim() || null,
       contact_phone: contactPhone.trim() || null,
@@ -166,34 +84,17 @@ function DashboardLeadsPage() {
       urgency,
       status: "new",
       epistemic_status: "ALLEGED_FACT",
-      created_at: new Date().toISOString(),
     };
 
     try {
-      const { data: auth } = await supabase.auth.getUser();
-      if (auth.user) {
-        await supabase/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-          .from("tw_inquiries" as any).insert({
-          ...newLead,
-          user_id: auth.user.id,
-        });
-      }
-    } catch (err) {
-      console.warn("Supabase tw_inquiries insert fallback to local:", err);
-    }
-
-    const updated = [newLead, ...leads];
-    saveLeads(updated);
-
-    // Reset form
-    setClientName("");
-    setContactEmail("");
-    setContactPhone("");
-    setDeadlineDate("");
-    setSummary("");
-    setShowIntakeForm(false);
-    setSubmitting(false);
-    setFeedback({ kind: "success", text: `Inquiry intake recorded for ${newLead.client_name} (ALLEGED_FACT).` });
+      const newLead = await saveInquiry(input);
+      setLeads(previous => [newLead, ...previous]);
+      setClientName(""); setContactEmail(""); setContactPhone("");
+      setDeadlineDate(""); setSummary(""); setShowIntakeForm(false);
+      setFeedback({ kind: "success", text: `Inquiry intake recorded for ${newLead.client_name} (ALLEGED_FACT).` });
+    } catch (error) {
+      setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Your inquiry could not be saved." });
+    } finally { setSubmitting(false); }
   }
 
   async function convertToMatter(lead: InquiryLead) {
@@ -206,10 +107,8 @@ function DashboardLeadsPage() {
         as_of_date: lead.deadline_date ?? new Date().toISOString().slice(0, 10),
       });
 
-      const updated = leads.map((item) =>
-        item.id === lead.id ? { ...item, status: "converted" as const, converted_issue_id: issue.id } : item
-      );
-      saveLeads(updated);
+      const saved = await changeInquiry(lead.id, { status: "converted", converted_issue_id: issue.id });
+      setLeads(previous => previous.map(item => item.id === saved.id ? saved : item));
       setFeedback({
         kind: "success",
         text: `Inquiry converted to Research Matter "${issue.title}". Opening matter...`,
@@ -222,16 +121,20 @@ function DashboardLeadsPage() {
     }
   }
 
-  function updateStatus(id: string, status: InquiryLead["status"]) {
-    const updated = leads.map((l) => (l.id === id ? { ...l, status } : l));
-    saveLeads(updated);
-    setFeedback({ kind: "success", text: `Lead status updated to ${status}.` });
+  async function updateStatus(id: string, status: InquiryLead["status"]) {
+    try {
+      const saved = await changeInquiry(id, { status });
+      setLeads(previous => previous.map(item => item.id === id ? saved : item));
+      setFeedback({ kind: "success", text: `Lead status updated to ${status}.` });
+    } catch (error) { setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Update unavailable." }); }
   }
 
-  function deleteLead(id: string) {
-    const updated = leads.filter((l) => l.id !== id);
-    saveLeads(updated);
-    setFeedback({ kind: "success", text: "Inquiry lead removed." });
+  async function deleteLead(id: string) {
+    try {
+      await removeInquiry(id);
+      setLeads(previous => previous.filter(item => item.id !== id));
+      setFeedback({ kind: "success", text: "Inquiry lead removed." });
+    } catch (error) { setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Removal unavailable." }); }
   }
 
   const filtered = leads.filter((l) => {

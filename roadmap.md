@@ -100,3 +100,10 @@
 ## Read-only production FCR runtime audit (2026-12-07)
 - [x] `TRUTHWEAVER_FCR_SERVICE_TOKEN`: MISSING from the platform's presence-only production configuration; value never inspected or characterized.
 - [x] `/api/internal/legal-research`: MISSING at the canonical production host; empty OPTIONS returned 404 with no research data or provider call.
+
+## Account preferences and signed-in inbox (2026-12-10)
+- [x] Verify the bound Lovable Cloud database and create only owner-scoped account preferences.
+- [x] Remove fabricated/local-only inbox fallback; persist owned create, update and delete operations.
+- [x] Production build and automatic preview typecheck pass; 563 Vitest, 2 Node and 21 Python tests pass; focused lint passes. Temporary signed-in test account verified preferences, inquiry create/update/delete across independent browsers, mobile layout, rejected ownership spoofing, anonymous denial, and truthful save failures.
+- [ ] Published-site inbox readback: waits for separate publication approval; no deployment performed. Founder-account test waits for the founder to create/sign in to their own account.
+- Scope: only account preferences were added. The existing optional workspace-activity table remains absent; newsletter delivery and usage counting were not activated.
