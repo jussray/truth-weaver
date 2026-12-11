@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { requestSnapshotDownload } from "@/lib/commerce/snapshot-download.functions";
+import { SNAPSHOT_MAX_BYTES } from "@/lib/commerce/snapshot-report-access";
 import { SnapshotReportForm } from "./snapshot-report-form";
 
 /** Entitlements are owner-scoped by Supabase RLS. Payment and download remain server-gated. */
@@ -31,7 +32,24 @@ export function SnapshotDownloadPanel({ userId }: { userId: string }) {
         authAccessToken: data.session.access_token, orderId,
       } });
       if (!result.available) throw new Error("Report unavailable. Payment, ownership and delivery must all be verified.");
-      window.location.assign(result.url);
+      if (result.mediaType !== "application/pdf" && result.mediaType !== "text/plain;charset=utf-8") {
+        throw new Error("The downloaded report failed file validation.");
+      }
+      const binary = atob(result.base64);
+      if (!binary.length || binary.length > SNAPSHOT_MAX_BYTES ||
+          (result.mediaType === "application/pdf" && !binary.startsWith("%PDF-"))) {
+        throw new Error("The downloaded report failed file validation.");
+      }
+      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: result.mediaType }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = result.filename;
+      link.rel = "noreferrer noopener";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Report download could not be verified.");
     } finally {
@@ -82,7 +100,7 @@ export function SnapshotDownloadPanel({ userId }: { userId: string }) {
       })}
       {error && <p role="alert" className="mt-3 text-sm text-red-200">{error}</p>}
       <p className="mt-4 text-xs text-parchment/50">
-        This is a research aid, not legal advice. A report link expires after 45 seconds and cannot establish a legal deadline.
+        This is a research aid, not legal advice. Access is checked again for every download; a report cannot establish a legal deadline.
       </p>
     </section>
   );

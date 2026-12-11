@@ -6,7 +6,10 @@ export const SNAPSHOT_MAX_BYTES = 524288;
 export const SNAPSHOT_ORDER_GID = /^gid:\/\/shopify\/Order\/[1-9][0-9]{0,19}$/;
 
 /** Cancel oversized/erroring storage streams before retaining excess bytes. */
-export async function readBoundedSnapshotStream(stream: ReadableStream<Uint8Array>): Promise<Blob | null> {
+export async function readBoundedSnapshotStream(
+  stream: ReadableStream<Uint8Array>,
+  contentType = "application/pdf",
+): Promise<Blob | null> {
   const reader = stream.getReader();
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   let total = 0;
@@ -20,7 +23,7 @@ export async function readBoundedSnapshotStream(stream: ReadableStream<Uint8Arra
       total += value.byteLength;
       chunks.push(new Uint8Array(value));
     }
-    return total > 0 ? new Blob(chunks, { type: "application/pdf" }) : null;
+    return total > 0 ? new Blob(chunks, { type: contentType }) : null;
   } catch {
     try { await reader.cancel(); } catch { /* deny without logging */ }
     return null;

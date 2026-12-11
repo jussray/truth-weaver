@@ -1,5 +1,9 @@
 # Roadmap
 
+## Selected security repairs (2026-12-11)
+- [x] Restrict merchant role checks to the authenticated caller in the live database.
+- [x] Replace reusable Snapshot report links with bounded private bytes and revocation rechecks; 572 Vitest, 2 Node and 21 Python tests pass, focused lint and preview build pass, and a live signed-in check confirmed foreign merchant-role denial.
+
 ## Paid reports + catalog launch (2026-11-04, founder approved)
 - [x] Fix the 8 merchant `any` typing errors (full lint: 0 errors).
 - [ ] Report catalog: Guide / Templates / Course / Bundle offers, each delivering its own paid PDF built from the buyer's saved analysis.

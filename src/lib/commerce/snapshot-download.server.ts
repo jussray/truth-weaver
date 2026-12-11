@@ -1,8 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { authorizeSnapshotDownload } from "./snapshot-download";
+import { readBoundedSnapshotStream, SNAPSHOT_REPORT_BUCKET } from "./snapshot-report-access";
 import { verifyFreshTruthWeaverPurchase } from "./shopify-order.server";
-
-const BUCKET = "tw-snapshot-reports";
 
 /**
  * Server-owned, read-only entitlement fulfillment.
@@ -32,24 +31,35 @@ export async function getVerifiedSnapshotDownload(accessToken: string, orderId: 
     },
     reportLocation: async (userId, id) => {
       const { data, error } = await supabaseAdmin.from("tw_snapshot_report_locations")
-        .select("auth_user_id, order_gid, private_storage_key")
+        .select("auth_user_id, order_gid, private_storage_key, media_type")
         .eq("auth_user_id", userId).eq("order_gid", id).maybeSingle();
-      return error || !data ? null : { authUserId: data.auth_user_id, orderId: data.order_gid, key: data.private_storage_key };
+      if (error || !data || (data.media_type !== "application/pdf" && data.media_type !== "text/plain;charset=utf-8")) return null;
+      return {
+        authUserId: data.auth_user_id,
+        orderId: data.order_gid,
+        key: data.private_storage_key,
+        mediaType: data.media_type,
+      };
     },
     verifyPayment: (id, customerId) => verifyFreshTruthWeaverPurchase(id, "snapshot", customerId),
-    signPrivateReport: async key => {
-      const { data: bucket, error: bucketError } = await supabaseAdmin.storage.getBucket(BUCKET);
-      if (bucketError || !bucket || bucket.public !== false) return null;
-      const { data, error } = await supabaseAdmin.storage.from(BUCKET)
-        .createSignedUrl(key, 45, { download: key.toLowerCase().endsWith(".pdf") ? "truth-weaver-notice-snapshot.pdf" : "truth-weaver-notice-snapshot.txt" });
-      if (error || !data?.signedUrl) return null;
-      // Never hand a customer an arbitrary URL, even if an upstream response is malformed.
-      const base = process.env["SUPABASE_URL"];
-      if (!base) return null;
-      const u = new URL(data.signedUrl);
-      if (u.protocol !== "https:" || u.origin !== new URL(base).origin ||
-        !u.pathname.startsWith("/storage/v1/object/sign/" + BUCKET + "/")) return null;
-      return u.toString();
+    privateBucket: async () => {
+      const { data: bucket, error } = await supabaseAdmin.storage.getBucket(SNAPSHOT_REPORT_BUCKET);
+      return !error && bucket?.id === SNAPSHOT_REPORT_BUCKET && bucket.public === false;
+    },
+    reportMetadata: async key => {
+      const { data, error } = await supabaseAdmin.storage.from(SNAPSHOT_REPORT_BUCKET).info(key);
+      return error || !data ? null : {
+        bucketId: data.bucketId,
+        contentType: data.contentType ?? "",
+        size: data.size ?? 0,
+      };
+    },
+    readPrivateReport: async key => {
+      const { data, error } = await supabaseAdmin.storage.from(SNAPSHOT_REPORT_BUCKET)
+        .download(key, {}, { cache: "no-store", signal: AbortSignal.timeout(8000) }).asStream();
+      if (error || !data) return null;
+      const mediaType = key.toLowerCase().endsWith(".pdf") ? "application/pdf" : "text/plain;charset=utf-8";
+      return readBoundedSnapshotStream(data, mediaType);
     },
   });
 }

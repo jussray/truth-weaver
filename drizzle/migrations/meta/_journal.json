@@ -43,6 +43,13 @@
       "when": 1796882950157,
       "tag": "0005_tw_account_preferences_owner_access",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796955236713,
+      "tag": "0006_tw_scope_has_role_to_caller",
+      "breakpoints": true
     }
   ]
 }

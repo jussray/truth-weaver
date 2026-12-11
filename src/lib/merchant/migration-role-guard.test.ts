@@ -26,4 +26,12 @@ describe("merchant role migrations", () => {
       "INSERT INTO public.user_roles (user_id, role)\n  SELECT id, 'merchant'::public.app_role FROM auth.users WHERE email = 'x@y.z'",
     )).toBe(true);
   });
+
+  it("limits the live role-check replacement to the authenticated caller", () => {
+    const migration = migrationFiles().find(({ path }) => path.endsWith("tw_scope_has_role_to_caller.sql"));
+    expect(migration).toBeDefined();
+    expect(migration?.sql).toContain("_user_id = (SELECT auth.uid())");
+    expect(migration?.sql).toContain("AND EXISTS (");
+    expect(migration?.sql).toContain("REVOKE ALL ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC, anon;");
+  });
 });
