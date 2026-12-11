@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { addLineToShopifyCart, attachReportClaimToCart, clearReportClaimFromCart, createShopifyCart, fetchLiveCart, fetchProductByHandle, fetchProducts, formatCheckoutUrl } from "./shopify";
 import { NOTICE_VARIANTS } from "./commerce/shopify-order-proof";
-import { isStorefrontVariantSellable } from "./commerce/storefront-launch-guard";
+import { isStorefrontVariantSellable, selectStorefrontVariant } from "./commerce/storefront-launch-guard";
 
 describe("Truth Weaver Storefront failure handling", () => {
   it.each([
@@ -219,5 +219,30 @@ describe("Truth Weaver per-order Shopify claim attributes", () => {
       expect(await attachReportClaimToCart(cartId, "browser-invented", [])).toBe(false);
       expect(request).not.toHaveBeenCalled();
     } finally { globalThis.fetch = originalFetch; }
+  });
+});
+
+describe("Shop card variant selection", () => {
+  const held = { id: NOTICE_VARIANTS.snapshot, availableForSale: true };
+  const soldOut = { id: "gid://shopify/ProductVariant/998", availableForSale: false };
+  const available = { id: "gid://shopify/ProductVariant/999", availableForSale: true };
+
+  it("prefers an available unheld variant over a published held variant", () => {
+    expect(selectStorefrontVariant([held, soldOut, available])).toEqual(available);
+  });
+
+  it("keeps a product-wide launch hold intact", () => {
+    const selected = selectStorefrontVariant([held, available], ["launch-hold"]);
+    expect(selected).toBeDefined();
+    expect(isStorefrontVariantSellable(selected!.id, ["launch-hold"])).toBe(false);
+  });
+
+  it("preserves a held variant for display when nothing can be purchased", () => {
+    expect(selectStorefrontVariant([soldOut, held])).toEqual(held);
+  });
+
+  it("returns the first sold-out variant or undefined for an empty list", () => {
+    expect(selectStorefrontVariant([soldOut])).toEqual(soldOut);
+    expect(selectStorefrontVariant([])).toBeUndefined();
   });
 });
