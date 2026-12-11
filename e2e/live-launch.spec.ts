@@ -54,7 +54,7 @@ test.describe("Truth Weaver live domain (read-only)", () => {
       // Explicit release-readiness mode: an empty or unavailable catalog cannot pass.
       const grid = page.locator("[data-product-grid]");
       await expect(grid).toBeVisible({ timeout: 30_000 });
-      await expect(grid.locator(":scope > *").first()).toBeVisible();
+      await expect(grid.locator("button:not([disabled])").filter({ hasText: "Add to cart" }).first()).toBeVisible({ timeout: 30_000 });
       await expect(page.locator("[data-shop-unavailable]")).toHaveCount(0);
       return;
     }
