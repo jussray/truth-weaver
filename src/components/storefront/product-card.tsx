@@ -32,7 +32,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
         <Link to="/product/$handle" params={{ handle: p.handle }} className="font-serif text-xl text-parchment hover:text-gold">{p.title}</Link>
         <p className="mt-2 line-clamp-3 flex-1 text-sm text-parchment/65">{p.description}</p>
         <div className="mt-4 flex items-center justify-between gap-3">
-          <span className="font-semibold text-gold-soft">{formatPrice(p.priceRange.minVariantPrice)}</span>
+          <span className="font-semibold text-gold-soft">{formatPrice(variant?.price ?? p.priceRange.minVariantPrice)}</span>
           <button onClick={add} disabled={isLoading || !purchasable} className="rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink disabled:opacity-60">
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : held ? "In development" : purchasable ? "Add to cart" : "Sold out"}
           </button>
