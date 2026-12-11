@@ -94,3 +94,82 @@ do $$ begin
   end if;
 end $$;
 reset role;
+
+-- Run the actual inbox and counter migrations with two synthetic accounts.
+create table public.issues (id uuid primary key);
+create function auth.jwt() returns jsonb language sql stable set search_path = '' as
+$$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+grant execute on function auth.jwt() to anon, authenticated, service_role;
+\ir ../supabase/migrations/20261123120000_tw_inquiries.sql
+-- Mirror the exposed inbox table grants, while its real migration supplies owner RLS.
+grant select, insert, update, delete on public.tw_inquiries to authenticated;
+\ir ../supabase/migrations/20261211021740_tw_inquiry_activity_totals.sql
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+insert into public.tw_inquiries(id,user_id,client_name,summary) values
+ ('20000000-0000-4000-8000-000000000001',auth.uid(),'Synthetic before opt-in','Fixture only');
+do $$ begin
+  if not exists(select 1 from public.tw_account_preferences where analytics_opt_in and not inquiry_analytics_opt_in) then
+    raise exception 'daily analytics unexpectedly opted account into inbox measurement';
+  end if;
+  begin
+    perform 1 from tw_inquiry_metrics.operation_totals;
+    raise exception 'authenticated account has direct access to inbox aggregate';
+  exception when insufficient_privilege then null; end;
+end $$;
+update public.tw_account_preferences set inquiry_analytics_opt_in=true;
+insert into public.tw_inquiries(id,user_id,client_name,summary) values
+ ('20000000-0000-4000-8000-000000000002',auth.uid(),'Synthetic after opt-in','Fixture only');
+
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
+update public.tw_account_preferences set inquiry_analytics_opt_in=true;
+update public.tw_inquiries set status='triaged' where id='20000000-0000-4000-8000-000000000002';
+delete from public.tw_inquiries where id='20000000-0000-4000-8000-000000000002';
+
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+update public.tw_inquiries set status='triaged' where id='20000000-0000-4000-8000-000000000002';
+update public.tw_inquiries set status='triaged' where id='20000000-0000-4000-8000-000000000002';
+begin;
+update public.tw_inquiries set status='dismissed' where id='20000000-0000-4000-8000-000000000002';
+rollback;
+delete from public.tw_inquiries where id='20000000-0000-4000-8000-000000000002';
+select set_config('request.jwt.claims','{"is_anonymous":true}',false);
+insert into public.tw_inquiries(id,user_id,client_name,summary) values
+ ('20000000-0000-4000-8000-000000000003',auth.uid(),'Synthetic anonymous','Fixture only');
+select set_config('request.jwt.claims','{}',false);
+update public.tw_account_preferences set inquiry_analytics_opt_in=false;
+delete from public.tw_inquiries where id='20000000-0000-4000-8000-000000000001';
+reset role;
+
+-- Privileged maintenance without a session and FK cascades must not count.
+select set_config('request.jwt.claim.sub','',false);
+insert into public.tw_inquiries(id,user_id,client_name,summary) values
+ ('20000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000002','Synthetic maintenance','Fixture only');
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
+delete from auth.users where id='10000000-0000-4000-8000-000000000002';
+select set_config('request.jwt.claim.sub','',false);
+
+do $$ declare
+  app_role text;
+begin
+  foreach app_role in array array['anon','authenticated'] loop
+    if has_schema_privilege(app_role,'tw_inquiry_metrics','USAGE')
+        or has_table_privilege(app_role,'tw_inquiry_metrics.operation_totals','SELECT,INSERT,UPDATE,DELETE')
+        or has_function_privilege(app_role,'tw_inquiry_metrics.count_owned_operation()','EXECUTE') then
+      raise exception 'client role has direct access to inbox aggregate';
+    end if;
+  end loop;
+end $$;
+
+set role service_role;
+do $$ begin
+  if (select jsonb_object_agg(operation,total) from tw_inquiry_metrics.operation_totals)
+      is distinct from '{"created":1,"updated":1,"deleted":1}'::jsonb then
+    raise exception 'expected only the three committed owner actions with active consent';
+  end if;
+  if has_table_privilege('service_role','tw_inquiry_metrics.operation_totals','INSERT,UPDATE,DELETE') then
+    raise exception 'reporting role can mutate aggregate totals';
+  end if;
+end $$;
+reset role;

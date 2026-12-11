@@ -6,17 +6,26 @@ import { recordWorkspaceOpen } from "@/lib/account-activity";
 export function AccountPreferences({ userId }: { userId: string }) {
   const [newsletter, setNewsletter] = useState(false);
   const [analytics, setAnalytics] = useState(false);
+  const [inboxAnalytics, setInboxAnalytics] = useState<boolean | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "saving" | "unavailable">("loading");
   const [message, setMessage] = useState("");
   useEffect(() => {
     let active = true;
+    setState("loading");
+    setMessage("");
+    setInboxAnalytics(null);
     void (async () => {
       try {
-        const { data, error } = await supabase.from("tw_account_preferences").select("newsletter_opt_in,analytics_opt_in").eq("user_id", userId).maybeSingle();
+        const [preferences, inbox] = await Promise.all([
+          supabase.from("tw_account_preferences").select("newsletter_opt_in,analytics_opt_in").eq("user_id", userId).maybeSingle(),
+          // A missing column must not make the existing preferences unusable.
+          Promise.resolve(supabase.from("tw_account_preferences").select("inquiry_analytics_opt_in").eq("user_id", userId).maybeSingle()).catch(() => null),
+        ]);
         if (!active) return;
-        if (error) { setState("unavailable"); return; }
-        setNewsletter(data?.newsletter_opt_in === true);
-        setAnalytics(data?.analytics_opt_in === true);
+        if (preferences.error) { setState("unavailable"); return; }
+        setNewsletter(preferences.data?.newsletter_opt_in === true);
+        setAnalytics(preferences.data?.analytics_opt_in === true);
+        if (inbox && !inbox.error) setInboxAnalytics(inbox.data?.inquiry_analytics_opt_in === true);
         setState("ready");
       } catch { if (active) setState("unavailable"); }
     })();
@@ -30,7 +39,7 @@ export function AccountPreferences({ userId }: { userId: string }) {
     try {
       const { data: identity, error: authError } = await supabase.auth.getUser();
       if (authError || identity.user?.id !== userId) throw new Error("Account unavailable");
-      const { error } = await supabase.from("tw_account_preferences").upsert({ user_id: userId, newsletter_opt_in: newsletter, analytics_opt_in: analytics }, { onConflict: "user_id" });
+      const { error } = await supabase.from("tw_account_preferences").upsert({ user_id: userId, newsletter_opt_in: newsletter, analytics_opt_in: analytics, ...(inboxAnalytics === null ? {} : { inquiry_analytics_opt_in: inboxAnalytics }) }, { onConflict: "user_id" });
       if (error) throw new Error("Preferences unavailable");
       setMessage("Your preferences were saved. Newsletter delivery is not yet enabled.");
       if (analytics) void recordWorkspaceOpen(userId);
@@ -46,6 +55,7 @@ export function AccountPreferences({ userId }: { userId: string }) {
     {(state === "ready" || state === "saving") && <form onSubmit={save} className="mt-4 space-y-4" aria-busy={state === "saving"}>
       <label className="flex gap-3 text-sm"><input type="checkbox" checked={newsletter} disabled={state === "saving"} onChange={event => setNewsletter(event.target.checked)} /> Send me optional Truth Weaver educational newsletters and product updates when available.</label>
       <label className="flex gap-3 text-sm"><input type="checkbox" checked={analytics} disabled={state === "saving"} onChange={event => setAnalytics(event.target.checked)} /> Allow a daily account activity count to help improve Truth Weaver. Turning this off stops future collection.</label>
+      {inboxAnalytics !== null && <label className="flex gap-3 text-sm"><input type="checkbox" checked={inboxAnalytics} disabled={state === "saving"} onChange={event => setInboxAnalytics(event.target.checked)} /> Allow anonymous totals for inquiry creation, updates, and deletion. Inquiry text and identifiers are never included. Turning this off stops future counting.</label>}
       <button className={tw.btn} type="submit" disabled={state === "saving"}>Save preferences</button>
       {message && <p role="status" className="text-sm text-parchment/75">{message}</p>}
     </form>}
