@@ -18,3 +18,13 @@ export function isStorefrontVariantSellable(
 
   return NOTICE_OFFERS[notice].readyForSale && isNoticeOfferSellable(notice, []);
 }
+
+/** Pick a purchasable variant first, preserving held or sold-out display fallbacks. */
+export function selectStorefrontVariant<T extends { id: string; availableForSale: boolean }>(
+  variants: readonly T[],
+  tags: readonly string[] = [],
+): T | undefined {
+  return variants.find((variant) => variant.availableForSale && isStorefrontVariantSellable(variant.id, tags))
+    ?? variants.find((variant) => variant.availableForSale)
+    ?? variants[0];
+}
