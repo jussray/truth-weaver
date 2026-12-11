@@ -4,14 +4,14 @@ import { toast } from "sonner";
 
 import { ProductCover } from "@/components/storefront/product-cover";
 import { formatPrice, type ShopifyProduct } from "@/lib/shopify";
-import { isStorefrontVariantSellable } from "@/lib/commerce/storefront-launch-guard";
+import { isStorefrontVariantSellable, selectStorefrontVariant } from "@/lib/commerce/storefront-launch-guard";
 import { useCartStore } from "@/stores/cart-store";
 
 export function ProductCard({ product }: { product: ShopifyProduct }) {
   const addItem = useCartStore((s) => s.addItem);
   const isLoading = useCartStore((s) => s.isLoading);
   const p = product.node;
-  const variant = p.variants.edges.find((entry) => entry.node.availableForSale)?.node ?? p.variants.edges[0]?.node;
+  const variant = selectStorefrontVariant(p.variants.edges.map((entry) => entry.node), p.tags);
   const img = p.images.edges[0]?.node;
   const held = !!variant && !isStorefrontVariantSellable(variant.id, p.tags);
   const purchasable = !!variant?.availableForSale && !held;
