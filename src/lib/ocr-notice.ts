@@ -80,8 +80,9 @@ export async function ocrNoticePdf(file: File, onProgress: OcrProgress) {
     import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url"),
   ]);
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
   try {
+    const doc = await task.promise;
     if (doc.numPages > MAX_OCR_PAGES) throw new Error(`Scanned PDFs are limited to ${MAX_OCR_PAGES} pages for on-device reading.`);
     const canvases: HTMLCanvasElement[] = [];
     for (let n = 1; n <= doc.numPages; n++) {
@@ -114,6 +115,6 @@ export async function ocrNoticePdf(file: File, onProgress: OcrProgress) {
     const result = await recognize(canvases, onProgress);
     return { ...result, text: checkText(result.text) };
   } finally {
-    await doc.destroy();
+    await task.destroy();
   }
 }

@@ -20,9 +20,9 @@ export async function extractNoticePdfText(file: File): Promise<{ text: string; 
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
 
   const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
-  const document = await task.promise;
-  const pages = document.numPages;
   try {
+    const document = await task.promise;
+    const pages = document.numPages;
     if (pages > MAX_PAGES) throw new Error("PDF has too many pages (15 maximum).");
     const textPages: string[] = [];
     for (let pageNo = 1; pageNo <= pages; pageNo++) {
@@ -42,6 +42,6 @@ export async function extractNoticePdfText(file: File): Promise<{ text: string; 
     }
     return { text, pages };
   } finally {
-    await document.destroy();
+    await task.destroy();
   }
 }
