@@ -23,10 +23,7 @@ test("public storefront homepage renders the cinematic legal storefront", async 
   await expect(page.getByRole("heading", { name: "How we check sources" })).toBeVisible();
   await expect(page.getByTestId("operator-diagnostics")).toHaveCount(0);
   await page.goto("/shop");
-  // Shopify is live data. The Shop may show actual saleable products or an
-  // explicit unavailable/empty state, but should never remain indefinitely loading.
-  const shopState = page.locator("[data-shop-unavailable], [data-product-grid]");
-  await expect(shopState.first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("[data-shop-unavailable]")).toContainText("No products available to buy");
   expect(errors).toEqual([]);
 });
 

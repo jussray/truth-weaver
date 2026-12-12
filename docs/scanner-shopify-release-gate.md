@@ -9,7 +9,21 @@ This record documents implementation in PR #6, not proof of a production launch.
 - No camera image is automatically uploaded or retained on the server. Text is submitted to analysis only after the separate, existing explicit consent.
 - Scanner is **mobile-web**, not a signed native iOS/Android app. Edge suggestions are conservative bounding rectangles, **not** guaranteed document segmentation or perspective correction. The user must review all text and crops.
 
-## Shopify
+## Free app boundary
+
+The public catalog and legacy product URLs are now read-only previews backed by
+the app’s own offer definitions. The public shell does not restore a Shopify cart,
+and the signed-in research dashboard does not fetch the Shopify catalog. The
+free research and scanner routes do not need a Shopify connection. Browser
+regression coverage blocks Shopify and starts with a saved legacy cart.
+
+This change does not create a new checkout, change Shopify channels, or remove
+historical Shopify receipt verification, private downloads, or merchant tools.
+Those stay separately scoped. Future paid activation requires verified JussPay
+checkout, entitlement and delivery proof. The provider and physical-device
+checks below still apply to closing the original scanner and commerce issue.
+
+## Shopify (historical PR #6 behavior)
 - Public store uses the configured Storefront API of `fcr-truth-weaver-esimv-203acj81.myshopify.com`.
 - The site distinguishes a failed API/invalid response from a successful empty public catalog. It chooses an available variant where one exists.
 - Authenticated merchant portal now displays a bounded private Admin API product-status readback (active/draft/other), page-count truncation and shop currency, without publishing products.
