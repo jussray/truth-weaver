@@ -128,7 +128,7 @@ test("failed Shopify cart creation never reports a successful add", async ({ pag
   await expect(page.locator('[data-testid="cart-button"]:visible').first()).not.toContainText("1");
 });
 
-test("shows planned preview prices without enabling a purchase", async ({ page }) => {
+test("shows only active planned previews and keeps Notice Snapshot retired", async ({ page }) => {
   await page.route(apiUrl, async (route) => {
     const headers = {
       "access-control-allow-origin": "*",
@@ -151,12 +151,17 @@ test("shows planned preview prices without enabling a purchase", async ({ page }
   await expect(page.locator("[data-shop-unavailable]")).toContainText(/No products available to buy/, { timeout: 15_000 });
   await expect(page.locator("[data-shop-unavailable]")).toContainText("You can browse the planned offers below.");
   const previews = page.getByTestId("notice-offer-preview");
-  await expect(previews).toHaveCount(3);
-  await expect(previews.nth(0)).toContainText("$10 planned");
-  await expect(previews.nth(1)).toContainText("$29 planned");
-  await expect(previews.nth(2)).toContainText("$49 planned");
-  await expect(page.getByTestId("notice-offer-previews")).toContainText("Not for sale");
-  await expect(page.getByTestId("notice-offer-previews").getByRole("button")).toHaveCount(0);
+  await expect(previews).toHaveCount(2);
+  const deepDive = previews.filter({ has: page.getByRole("heading", { name: "Notice Deep Dive", exact: true }) });
+  const premium = previews.filter({ has: page.getByRole("heading", { name: "Notice Premium", exact: true }) });
+  await expect(deepDive).toContainText("$29 planned");
+  await expect(premium).toContainText("$49 planned");
+  await expect(previews.filter({ hasText: "Notice Snapshot" })).toHaveCount(0);
+  await expect(page.getByText(/Notice Snapshot is retired from new sales/)).toBeVisible();
+  const plannedReports = page.getByTestId("notice-offer-previews");
+  await expect(plannedReports).toContainText("Not for sale");
+  await expect(plannedReports.getByRole("button")).toHaveCount(0);
+  await expect(plannedReports.getByRole("link")).toHaveCount(0);
 });
 
 test("Shopify connection errors do not impersonate an empty published catalog", async ({ page }) => {
@@ -229,6 +234,30 @@ test("held Shopify products coexist with unmatched previews without duplicate id
   await expect(page.getByRole("button", { name: "Add to cart" })).toHaveCount(0);
 });
 
+test("an available Shopify Snapshot variant is still retired in the storefront", async ({ page }) => {
+  await mockShopify(page, false, [{
+    node: {
+      ...item.node,
+      title: "Notice Snapshot",
+      handle: "truth-weaver-notice-analyzer",
+      variants: {
+        edges: [{
+          node: {
+            ...item.node.variants.edges[0].node,
+            id: "gid://shopify/ProductVariant/68176830562525",
+            availableForSale: true,
+          },
+        }],
+      },
+    },
+  }]);
+  await page.goto("/shop");
+  const snapshot = page.locator("[data-product-card]").filter({ hasText: "Notice Snapshot" });
+  await expect(snapshot.getByRole("button", { name: "Retired", exact: true })).toBeDisabled();
+  await expect(snapshot).toContainText("Use the free explainer");
+  await expect(snapshot.getByRole("button", { name: "Add to cart" })).toHaveCount(0);
+});
+
 test("an existing resource suppresses only its own preview; area searches suppress all previews", async ({ page }) => {
   await mockShopify(page, false, [{
     node: { ...item.node, handle: "truth-weaver-notice-response-guide", tags: ["launch-hold"] },
@@ -236,7 +265,9 @@ test("an existing resource suppresses only its own preview; area searches suppre
   await page.goto("/shop");
   await expect(page.locator("[data-product-card]")).toHaveCount(1);
   await expect(page.getByTestId("prepared-resource-preview")).toHaveCount(3);
-  await expect(page.getByTestId("notice-offer-preview")).toHaveCount(3);
+  await expect(page.getByTestId("notice-offer-preview").getByRole("heading")).toHaveText([
+    "Notice Deep Dive", "Notice Premium",
+  ]);
   await expect(page.getByTestId("prepared-resource-previews")).not.toContainText("Notice Response Guide");
   await page.goto("/shop?category=courses&area=housing");
   await expect(page.locator("[data-product-card]")).toHaveCount(1);
