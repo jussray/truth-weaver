@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ConnectorsRouteImport } from './routes/connectors'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LawyersRouteImport } from './routes/lawyers'
 import { Route as LegalLibraryRouteImport } from './routes/legal-library'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MerchantRouteImport } from './routes/merchant'
@@ -22,8 +23,10 @@ import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedCasePrepRouteImport } from './routes/_authenticated/case-prep'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated/fulfillment'
+import { Route as AuthenticatedLawyerWorkspaceRouteImport } from './routes/_authenticated/lawyer-workspace'
 import { Route as AuthenticatedOwnerToolsRouteImport } from './routes/_authenticated/owner-tools'
 import { Route as AuthenticatedVendorInviteRouteImport } from './routes/_authenticated/vendor-invite'
 import { Route as GuidesPhiladelphiaEvictionNoticeRouteImport } from './routes/guides.philadelphia-eviction-notice'
@@ -57,6 +60,11 @@ const ConnectorsRoute = ConnectorsRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LawyersRoute = LawyersRouteImport.update({
+  id: '/lawyers',
+  path: '/lawyers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalLibraryRoute = LegalLibraryRouteImport.update({
@@ -104,6 +112,11 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCasePrepRoute = AuthenticatedCasePrepRouteImport.update({
+  id: '/case-prep',
+  path: '/case-prep',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -113,6 +126,12 @@ const AuthenticatedFulfillmentRoute =
   AuthenticatedFulfillmentRouteImport.update({
     id: '/fulfillment',
     path: '/fulfillment',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLawyerWorkspaceRoute =
+  AuthenticatedLawyerWorkspaceRouteImport.update({
+    id: '/lawyer-workspace',
+    path: '/lawyer-workspace',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedOwnerToolsRoute = AuthenticatedOwnerToolsRouteImport.update({
@@ -201,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/connectors': typeof ConnectorsRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/lawyers': typeof LawyersRoute
   '/legal-library': typeof LegalLibraryRoute
   '/login': typeof LoginRoute
   '/merchant': typeof MerchantRouteWithChildren
@@ -210,8 +230,10 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/case-prep': typeof AuthenticatedCasePrepRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/lawyer-workspace': typeof AuthenticatedLawyerWorkspaceRoute
   '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
@@ -232,6 +254,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/connectors': typeof ConnectorsRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/lawyers': typeof LawyersRoute
   '/legal-library': typeof LegalLibraryRoute
   '/login': typeof LoginRoute
   '/notice-analyzer': typeof NoticeAnalyzerRoute
@@ -240,7 +263,9 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/case-prep': typeof AuthenticatedCasePrepRoute
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/lawyer-workspace': typeof AuthenticatedLawyerWorkspaceRoute
   '/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
@@ -263,6 +288,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/connectors': typeof ConnectorsRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/lawyers': typeof LawyersRoute
   '/legal-library': typeof LegalLibraryRoute
   '/login': typeof LoginRoute
   '/merchant': typeof MerchantRouteWithChildren
@@ -272,8 +298,10 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/sources': typeof SourcesRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/case-prep': typeof AuthenticatedCasePrepRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/_authenticated/lawyer-workspace': typeof AuthenticatedLawyerWorkspaceRoute
   '/_authenticated/owner-tools': typeof AuthenticatedOwnerToolsRoute
   '/_authenticated/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
@@ -296,6 +324,7 @@ export interface FileRouteTypes {
     | '/'
     | '/connectors'
     | '/forgot-password'
+    | '/lawyers'
     | '/legal-library'
     | '/login'
     | '/merchant'
@@ -305,8 +334,10 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sources'
     | '/account'
+    | '/case-prep'
     | '/dashboard'
     | '/fulfillment'
+    | '/lawyer-workspace'
     | '/owner-tools'
     | '/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
@@ -327,6 +358,7 @@ export interface FileRouteTypes {
     | '/'
     | '/connectors'
     | '/forgot-password'
+    | '/lawyers'
     | '/legal-library'
     | '/login'
     | '/notice-analyzer'
@@ -335,7 +367,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sources'
     | '/account'
+    | '/case-prep'
     | '/fulfillment'
+    | '/lawyer-workspace'
     | '/owner-tools'
     | '/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
@@ -357,6 +391,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/connectors'
     | '/forgot-password'
+    | '/lawyers'
     | '/legal-library'
     | '/login'
     | '/merchant'
@@ -366,8 +401,10 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sources'
     | '/_authenticated/account'
+    | '/_authenticated/case-prep'
     | '/_authenticated/dashboard'
     | '/_authenticated/fulfillment'
+    | '/_authenticated/lawyer-workspace'
     | '/_authenticated/owner-tools'
     | '/_authenticated/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
@@ -390,6 +427,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ConnectorsRoute: typeof ConnectorsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LawyersRoute: typeof LawyersRoute
   LegalLibraryRoute: typeof LegalLibraryRoute
   LoginRoute: typeof LoginRoute
   MerchantRoute: typeof MerchantRouteWithChildren
@@ -432,6 +470,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lawyers': {
+      id: '/lawyers'
+      path: '/lawyers'
+      fullPath: '/lawyers'
+      preLoaderRoute: typeof LawyersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal-library': {
@@ -497,6 +542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/case-prep': {
+      id: '/_authenticated/case-prep'
+      path: '/case-prep'
+      fullPath: '/case-prep'
+      preLoaderRoute: typeof AuthenticatedCasePrepRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -509,6 +561,13 @@ declare module '@tanstack/react-router' {
       path: '/fulfillment'
       fullPath: '/fulfillment'
       preLoaderRoute: typeof AuthenticatedFulfillmentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lawyer-workspace': {
+      id: '/_authenticated/lawyer-workspace'
+      path: '/lawyer-workspace'
+      fullPath: '/lawyer-workspace'
+      preLoaderRoute: typeof AuthenticatedLawyerWorkspaceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/owner-tools': {
@@ -637,8 +696,10 @@ const AuthenticatedDashboardRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedCasePrepRoute: typeof AuthenticatedCasePrepRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
   AuthenticatedFulfillmentRoute: typeof AuthenticatedFulfillmentRoute
+  AuthenticatedLawyerWorkspaceRoute: typeof AuthenticatedLawyerWorkspaceRoute
   AuthenticatedOwnerToolsRoute: typeof AuthenticatedOwnerToolsRoute
   AuthenticatedVendorInviteRoute: typeof AuthenticatedVendorInviteRoute
   AuthenticatedIssuesIssueIdRoute: typeof AuthenticatedIssuesIssueIdRoute
@@ -647,8 +708,10 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedCasePrepRoute: AuthenticatedCasePrepRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
   AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRoute,
+  AuthenticatedLawyerWorkspaceRoute: AuthenticatedLawyerWorkspaceRoute,
   AuthenticatedOwnerToolsRoute: AuthenticatedOwnerToolsRoute,
   AuthenticatedVendorInviteRoute: AuthenticatedVendorInviteRoute,
   AuthenticatedIssuesIssueIdRoute: AuthenticatedIssuesIssueIdRoute,
@@ -683,6 +746,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ConnectorsRoute: ConnectorsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  LawyersRoute: LawyersRoute,
   LegalLibraryRoute: LegalLibraryRoute,
   LoginRoute: LoginRoute,
   MerchantRoute: MerchantRouteWithChildren,

@@ -29,6 +29,8 @@ import {
   type NoticeAnalyzerResult,
 } from "@/lib/notice-analyzer";
 import { COUNSEL_STORAGE_KEY, toStoredAnalysis } from "@/lib/counsel-document";
+import { CasePrepEditor } from "@/components/lawyer-services/case-prep-editor";
+import { packetFromNotice } from "@/lib/lawyer-services";
 
 export const Route = createFileRoute("/notice-analyzer")({
   component: NoticeAnalyzerPage,
@@ -387,7 +389,7 @@ function NoticeAnalyzerPage() {
           </form>
 
           <div className="lg:sticky lg:top-28 lg:self-start">
-            {result ? <AnalysisResult result={result} /> : <EmptyResult />}
+            {result ? <><AnalysisResult result={result} /><CasePrepEditor initial={packetFromNotice(form, result)} /></> : <EmptyResult />}
           </div>
         </div>
       </section>

@@ -50,6 +50,34 @@
       "when": 1796955236713,
       "tag": "0006_tw_scope_has_role_to_caller",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797038847421,
+      "tag": "0007_tw_deep_dive_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797038856076,
+      "tag": "0008_tw_premium_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797038921007,
+      "tag": "0009_tw_lawyer_case_prep_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797039053468,
+      "tag": "0010_tw_optional_workspace_activity",
+      "breakpoints": true
     }
   ]
 }

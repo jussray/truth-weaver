@@ -748,6 +748,260 @@ export type Database = {
         }
         Relationships: []
       }
+      tw_case_prep_requests: {
+        Row: {
+          created_at: string
+          documents: string
+          goal: string
+          id: string
+          jurisdiction: string
+          lawyer_profile_id: string | null
+          questions: string
+          share_consent_at: string | null
+          status: string
+          timeline: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          documents?: string
+          goal?: string
+          id?: string
+          jurisdiction: string
+          lawyer_profile_id?: string | null
+          questions?: string
+          share_consent_at?: string | null
+          status?: string
+          timeline?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          documents?: string
+          goal?: string
+          id?: string
+          jurisdiction?: string
+          lawyer_profile_id?: string | null
+          questions?: string
+          share_consent_at?: string | null
+          status?: string
+          timeline?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_case_prep_requests_lawyer_profile_id_fkey"
+            columns: ["lawyer_profile_id"]
+            isOneToOne: false
+            referencedRelation: "tw_lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tw_deepdive_entitlements: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          expires_at: string | null
+          granted_at: string
+          offer: string
+          order_gid: string
+          revoked_at: string | null
+          shopify_verified_at: string
+          variant_gid: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          expires_at?: string | null
+          granted_at?: string
+          offer?: string
+          order_gid: string
+          revoked_at?: string | null
+          shopify_verified_at: string
+          variant_gid: string
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          expires_at?: string | null
+          granted_at?: string
+          offer?: string
+          order_gid?: string
+          revoked_at?: string | null
+          shopify_verified_at?: string
+          variant_gid?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_entitlements_auth_user_id_fkey"
+            columns: ["auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_shopify_customer_bindings"
+            referencedColumns: ["auth_user_id"]
+          },
+        ]
+      }
+      tw_deepdive_followup_reservations: {
+        Row: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at: string
+          sequence: number
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at?: string
+          sequence: number
+        }
+        Update: {
+          auth_user_id?: string
+          order_gid?: string
+          reserved_at?: string
+          sequence?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_followup_reservation_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+        ]
+      }
+      tw_deepdive_followups: {
+        Row: {
+          answer: string
+          auth_user_id: string
+          created_at: string
+          id: string
+          order_gid: string
+          question: string
+          sequence: number
+          uncertainties: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          auth_user_id: string
+          created_at?: string
+          id?: string
+          order_gid: string
+          question: string
+          sequence: number
+          uncertainties?: string[]
+        }
+        Update: {
+          answer?: string
+          auth_user_id?: string
+          created_at?: string
+          id?: string
+          order_gid?: string
+          question?: string
+          sequence?: number
+          uncertainties?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_followup_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+          {
+            foreignKeyName: "tw_deepdive_followup_slot_fk"
+            columns: ["order_gid", "sequence"]
+            isOneToOne: true
+            referencedRelation: "tw_deepdive_followup_reservations"
+            referencedColumns: ["order_gid", "sequence"]
+          },
+        ]
+      }
+      tw_deepdive_generation_reservations: {
+        Row: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at?: string
+        }
+        Update: {
+          auth_user_id?: string
+          order_gid?: string
+          reserved_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_generation_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+          {
+            foreignKeyName: "tw_deepdive_generation_reservations_order_gid_fkey"
+            columns: ["order_gid"]
+            isOneToOne: true
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid"]
+          },
+        ]
+      }
+      tw_deepdive_report_locations: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          followups_through: number
+          media_type: string
+          order_gid: string
+          private_storage_key: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          followups_through?: number
+          media_type: string
+          order_gid: string
+          private_storage_key: string
+          version: number
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          followups_through?: number
+          media_type?: string
+          order_gid?: string
+          private_storage_key?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_deepdive_report_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_deepdive_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+        ]
+      }
       tw_inquiries: {
         Row: {
           category: string
@@ -810,6 +1064,92 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      tw_jurisdiction_service_reviews: {
+        Row: {
+          authority_url: string
+          created_at: string
+          fee_share_enabled: boolean
+          id: string
+          jurisdiction: string
+          program: string
+          review_note: string
+          reviewed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          authority_url: string
+          created_at?: string
+          fee_share_enabled?: boolean
+          id?: string
+          jurisdiction: string
+          program: string
+          review_note?: string
+          reviewed_at?: string | null
+        }
+        Update: {
+          authority_url?: string
+          created_at?: string
+          fee_share_enabled?: boolean
+          id?: string
+          jurisdiction?: string
+          program?: string
+          review_note?: string
+          reviewed_at?: string | null
+        }
+        Relationships: []
+      }
+      tw_lawyer_profiles: {
+        Row: {
+          created_at: string
+          currency: string
+          display_name: string
+          exclusions: string
+          id: string
+          jurisdiction: string
+          launch_hold: boolean
+          payment_url: string
+          practice_areas: string
+          scope: string
+          session_price_cents: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency?: string
+          display_name: string
+          exclusions: string
+          id?: string
+          jurisdiction: string
+          launch_hold?: boolean
+          payment_url: string
+          practice_areas: string
+          scope: string
+          session_price_cents: number
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          display_name?: string
+          exclusions?: string
+          id?: string
+          jurisdiction?: string
+          launch_hold?: boolean
+          payment_url?: string
+          practice_areas?: string
+          scope?: string
+          session_price_cents?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       tw_order_reports: {
         Row: {
@@ -874,6 +1214,253 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tw_saved_analyses"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      tw_premium_entitlements: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          expires_at: string | null
+          granted_at: string
+          offer: string
+          order_gid: string
+          revoked_at: string | null
+          shopify_verified_at: string
+          variant_gid: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          expires_at?: string | null
+          granted_at?: string
+          offer?: string
+          order_gid: string
+          revoked_at?: string | null
+          shopify_verified_at: string
+          variant_gid: string
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          expires_at?: string | null
+          granted_at?: string
+          offer?: string
+          order_gid?: string
+          revoked_at?: string | null
+          shopify_verified_at?: string
+          variant_gid?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_premium_entitlements_auth_user_id_fkey"
+            columns: ["auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_shopify_customer_bindings"
+            referencedColumns: ["auth_user_id"]
+          },
+        ]
+      }
+      tw_premium_provenance: {
+        Row: {
+          auth_user_id: string
+          context_note: string | null
+          created_at: string
+          document_title: string | null
+          document_type: string | null
+          generated_at: string | null
+          id: string
+          issuer: string | null
+          kind: string
+          order_gid: string
+          report_version: number | null
+          round: number
+          seq: number
+          text_chars: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          context_note?: string | null
+          created_at?: string
+          document_title?: string | null
+          document_type?: string | null
+          generated_at?: string | null
+          id?: string
+          issuer?: string | null
+          kind: string
+          order_gid: string
+          report_version?: number | null
+          round: number
+          seq?: never
+          text_chars?: number | null
+        }
+        Update: {
+          auth_user_id?: string
+          context_note?: string | null
+          created_at?: string
+          document_title?: string | null
+          document_type?: string | null
+          generated_at?: string | null
+          id?: string
+          issuer?: string | null
+          kind?: string
+          order_gid?: string
+          report_version?: number | null
+          round?: number
+          seq?: never
+          text_chars?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_premium_provenance_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_premium_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+        ]
+      }
+      tw_premium_report_locations: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          media_type: string
+          order_gid: string
+          private_storage_key: string
+          round: number
+          scope: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          media_type: string
+          order_gid: string
+          private_storage_key: string
+          round: number
+          scope: string
+          version: number
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          media_type?: string
+          order_gid?: string
+          private_storage_key?: string
+          round?: number
+          scope?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_premium_report_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_premium_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+        ]
+      }
+      tw_premium_round_reservations: {
+        Row: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at: string
+          round: number
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          order_gid: string
+          reserved_at?: string
+          round: number
+        }
+        Update: {
+          auth_user_id?: string
+          order_gid?: string
+          reserved_at?: string
+          round?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_premium_round_reservation_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_premium_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+        ]
+      }
+      tw_premium_rounds: {
+        Row: {
+          auth_user_id: string
+          context_note: string | null
+          created_at: string
+          document_title: string
+          document_type: string
+          generated_at: string
+          id: string
+          issuer: string
+          jurisdiction_detail: string
+          jurisdiction_type: string
+          order_gid: string
+          received_date: string
+          report_version: number
+          round: number
+          text_chars: number
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          context_note?: string | null
+          created_at?: string
+          document_title?: string
+          document_type?: string
+          generated_at: string
+          id?: string
+          issuer?: string
+          jurisdiction_detail?: string
+          jurisdiction_type?: string
+          order_gid: string
+          received_date?: string
+          report_version: number
+          round: number
+          text_chars: number
+        }
+        Update: {
+          auth_user_id?: string
+          context_note?: string | null
+          created_at?: string
+          document_title?: string
+          document_type?: string
+          generated_at?: string
+          id?: string
+          issuer?: string
+          jurisdiction_detail?: string
+          jurisdiction_type?: string
+          order_gid?: string
+          received_date?: string
+          report_version?: number
+          round?: number
+          text_chars?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tw_premium_round_owner_fk"
+            columns: ["order_gid", "auth_user_id"]
+            isOneToOne: false
+            referencedRelation: "tw_premium_entitlements"
+            referencedColumns: ["order_gid", "auth_user_id"]
+          },
+          {
+            foreignKeyName: "tw_premium_round_slot_fk"
+            columns: ["order_gid", "round"]
+            isOneToOne: true
+            referencedRelation: "tw_premium_round_reservations"
+            referencedColumns: ["order_gid", "round"]
           },
         ]
       }
@@ -1075,6 +1662,22 @@ export type Database = {
           },
         ]
       }
+      tw_workspace_activity: {
+        Row: {
+          activity_day: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_day?: string
+          user_id: string
+        }
+        Update: {
+          activity_day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1111,6 +1714,18 @@ export type Database = {
         Returns: boolean
       }
       redeem_merchant_invite: { Args: { _code: string }; Returns: boolean }
+      tw_claim_deepdive_followup: {
+        Args: { p_auth_user_id: string; p_order_gid: string }
+        Returns: number
+      }
+      tw_claim_premium_round: {
+        Args: { p_auth_user_id: string; p_order_gid: string }
+        Returns: number
+      }
+      tw_reserve_deepdive_generation: {
+        Args: { p_auth_user_id: string; p_order_gid: string }
+        Returns: boolean
+      }
       tw_reserve_snapshot_generation: {
         Args: { p_auth_user_id: string; p_order_gid: string }
         Returns: boolean

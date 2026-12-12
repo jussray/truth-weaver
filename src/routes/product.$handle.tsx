@@ -27,6 +27,7 @@ function ProductPage() {
   const p = q.data?.node;
   const variant = p?.variants.edges[variantIdx]?.node;
   const held = !!variant && !isStorefrontVariantSellable(variant.id, p?.tags);
+  const retiredSnapshot = variant?.id === "gid://shopify/ProductVariant/68176830562525";
   const purchasable = !!variant?.availableForSale && !held;
 
   return (
@@ -57,7 +58,8 @@ function ProductPage() {
             </div>
             <div>
               <h1 className="font-serif text-4xl text-parchment">{p.title}</h1>
-              <p className="mt-3 text-2xl font-semibold text-gold-soft">{variant ? formatPrice(variant.price) : formatPrice(p.priceRange.minVariantPrice)}</p>
+              <p className="mt-3 text-2xl font-semibold text-gold-soft">{retiredSnapshot ? "Retired from new sales. Use the free explainer." : variant ? formatPrice(variant.price) : formatPrice(p.priceRange.minVariantPrice)}</p>
+              {retiredSnapshot && <p className="mt-4 text-sm text-parchment/75">Your upload-to-explainer and printable Counsel brief are free. Existing buyers retain their report-access checks. <a href="/notice-analyzer" className="text-gold underline">Explain a notice free</a>.</p>}
               {p.variants.edges.length > 1 && (
                 <select aria-label="Product option" value={variantIdx} onChange={(e) => setVariantIdx(Number(e.currentTarget.value))} className="mt-5 rounded-xl border border-parchment/15 bg-ink px-3 py-2 text-parchment">
                   {p.variants.edges.map((v, i) => <option key={v.node.id} value={i}>{v.node.title}{v.node.availableForSale ? "" : " — Sold out"}</option>)}
@@ -74,7 +76,7 @@ function ProductPage() {
                 }}
                 className="mt-7 rounded-full bg-gold px-8 py-3 font-bold text-ink disabled:opacity-60"
               >
-                {held ? "In development · Not for sale" : purchasable ? "Add to cart" : "Sold out"}
+                {retiredSnapshot ? "Retired · Not for sale" : held ? "In development · Not for sale" : purchasable ? "Add to cart" : "Sold out"}
               </button>
               <p className="mt-6 text-xs leading-5 text-parchment/50">Educational tool, not legal advice. Governing law is the authority.</p>
             </div>

@@ -111,3 +111,12 @@
 - [x] Production build and automatic preview typecheck pass; 563 Vitest, 2 Node and 21 Python tests pass; focused lint passes. Temporary signed-in test account verified preferences, inquiry create/update/delete across independent browsers, mobile layout, rejected ownership spoofing, anonymous denial, and truthful save failures.
 - [ ] Published-site inbox readback: waits for separate publication approval; no deployment performed. Founder-account test waits for the founder to create/sign in to their own account.
 - Scope: only account preferences were added. The existing optional workspace-activity table remains absent; newsletter delivery and usage counting were not activated.
+
+## Lawyer services model (2026-12-12)
+- [x] Add private listing and Case Prep drafts, separate-fee disclosures, a results-to-intake action, and disabled jurisdiction review groundwork.
+- [x] Retire new Snapshot promotion/checkout without deleting existing buyer access.
+- [x] Apply existing Deep Dive/Premium delivery migrations and complete consent-only activity storage; do not enable paid offers.
+- [x] Full tests: 587 Vitest, 2 Node and 21 Python pass; production build and preview typecheck pass. Playwright verified public fee/hold copy and temporary signed-in packet save/reload.
+- [ ] Cross-account runtime RLS probes, real partner delivery, targeted repository Playwright and production verification remain unverified; workspace credits ran out.
+- [ ] Real partner verification, recipient delivery and recurring listing/Case Prep checkout: waits for real lawyer details, exact prices, provider setup and founder/partner sign-off. No real lawyers, orders or payments fabricated.
+- [ ] GitHub sync readback/merge and publication: only after applicable checks pass.

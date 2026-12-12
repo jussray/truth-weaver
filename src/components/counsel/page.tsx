@@ -64,6 +64,8 @@ export function WorkspaceNav() {
   const items = [
     ["/dashboard", "Dashboard"],
     ["/dashboard/leads", "Inquiry leads"],
+    ["/case-prep", "Intake packets"],
+    ["/lawyer-workspace", "Lawyer workspace"],
     ["/issues/new", "New issue"],
     ["/sources", "Sources"],
     ["/legal-library", "Legal library"],

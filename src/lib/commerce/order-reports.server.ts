@@ -118,12 +118,15 @@ const processingPorts: OrderReportPorts = {
   },
   report: reportRow,
   async insertReport(row) {
+    // The current payment-source schema supports Shopify only. Never write
+    // Stripe proof into a Shopify timestamp to disguise an unapplied migration.
+    if (STRIPE_REPORT_ORDER_GID.test(row.orderGid)) throw new Error("JussPay report persistence remains on launch hold pending its payment-source schema and delivery verification.");
     // Idempotent: a concurrent insert for the same order is re-read by the caller.
     const { error } = await supabaseAdmin.from("tw_order_reports").upsert({
       order_gid: row.orderGid, user_id: row.userId, claim_nonce: row.claimNonce, analysis_id: row.analysisId,
       order_name: row.orderName, offers: row.offers, status: "pending",
       order_created_at: row.orderCreatedAt,
-      ...(STRIPE_REPORT_ORDER_GID.test(row.orderGid) ? { shopify_verified_at: null, jusspay_verified_at: row.verifiedAt } : { shopify_verified_at: row.verifiedAt }),
+      shopify_verified_at: row.verifiedAt,
     }, { onConflict: "order_gid", ignoreDuplicates: true });
     if (error) throw new Error("Report persistence unavailable");
   },

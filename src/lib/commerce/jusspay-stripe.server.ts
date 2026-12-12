@@ -32,6 +32,7 @@ export async function createJussPayCheckoutSession(
   params: JussPayCheckoutParams,
   stripeSecretKey: string | undefined = process.env["STRIPE_SECRET_KEY"],
 ): Promise<JussPayCheckoutSession> {
+  if (params.offerKey === "snapshot") throw new Error("Notice Snapshot is retired from new sales. Use the free explainer instead.");
   if (!stripeSecretKey || !stripeSecretKey.startsWith("sk_")) {
     throw new Error("STRIPE_SECRET_KEY_UNAVAILABLE");
   }

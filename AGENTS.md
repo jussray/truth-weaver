@@ -116,3 +116,5 @@ This extends the existing continuity system; it does not create a parallel OS, a
 
 - Inquiry inbox operations use `src/lib/inquiry-inbox.ts` with verified session ownership and database-returned IDs; errors must never fall back to fabricated or browser-stored records, so cross-device persistence and owner isolation remain truthful.
 - The dashboard parent renders `Outlet`; dashboard content lives in its index route, so `/dashboard/leads` can render independently without changing the dashboard design.
+
+- Lawyer services use authenticated functions and column-scoped RLS: no client approval, sharing or payment claims. Draft/test-only release denial and fee-share off are mandatory. Preserve Snapshot buyer access while retiring new sales.

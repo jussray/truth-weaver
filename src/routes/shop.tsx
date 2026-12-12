@@ -55,8 +55,8 @@ function ShopPage() {
       !publishedHandles.has(SHOPIFY_HANDLE_BY_OFFER[offer.sku] ?? ""))
     : [];
   const noticePreviews = showPreviews && !category
-    ? Object.values(NOTICE_OFFERS).filter((offer) =>
-      !publishedHandles.has(SHOPIFY_HANDLE_BY_OFFER[offer.sku] ?? ""))
+    ? Object.entries(NOTICE_OFFERS).filter(([key, offer]) =>
+      key !== "snapshot" && !publishedHandles.has(SHOPIFY_HANDLE_BY_OFFER[offer.sku] ?? "")).map(([,offer]) => offer)
     : [];
   const hasPlannedOffers = preparedResources.length + noticePreviews.length > 0;
   const pill = (active: boolean) =>
@@ -83,6 +83,7 @@ function ShopPage() {
             for sale are still being prepared and can't be bought yet. Once they are on sale, they will explain the law
             and help you check official sources. They are not legal advice and don't replace a lawyer.
           </p>
+          <p>The upload-to-explainer and printable Counsel brief are free. The $10 Notice Snapshot is retired from new sales; existing purchased-report access is preserved. Lawyer sessions and Case Prep are separate from educational products and remain on hold.</p>
           <div className="flex flex-wrap gap-3 pt-1 text-sm">
             <a href="/#legal-research" className="rounded-full border border-gold/50 px-4 py-2 font-semibold text-gold hover:bg-gold/10">Start free legal research</a>
             <a href="/notice-analyzer" className="rounded-full border border-parchment/25 px-4 py-2 text-parchment hover:border-gold/50">Review a legal notice</a>
@@ -149,7 +150,7 @@ function ShopPage() {
           <section data-testid="notice-offer-previews" aria-label="Notice reports in preparation" className="mt-10">
             <h2 className="font-serif text-2xl text-parchment">Notice reports in preparation</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-parchment/65">
-              Notice Snapshot, Notice Deep Dive and Notice Premium are the deeper reports the Notice Analyzer creates
+              Notice Deep Dive and Notice Premium are the deeper reports the Notice Analyzer creates
               from the paper you upload — your paper explained in plain words, with your next steps. They are still in
               development and not for sale; the prices shown are planned.
             </p>
