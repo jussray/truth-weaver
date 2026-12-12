@@ -1,12 +1,15 @@
 import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Check, FileText, GraduationCap, Package } from "lucide-react";
 import { z } from "zod";
 
+import { ProductCard } from "@/components/storefront/product-card";
 import { SiteChrome } from "@/components/storefront/site-chrome";
 import { REPORT_OFFERS } from "@/lib/commerce/report-catalog";
 import { NOTICE_OFFERS } from "@/lib/notice-offers";
-import { SHOP_CATEGORIES, findCategory, type ShopCategory } from "@/lib/shop-categories";
+import { SHOP_CATEGORIES, buildShopQuery, findCategory, type ShopCategory } from "@/lib/shop-categories";
+import { fetchProducts } from "@/lib/shopify";
 
 const searchSchema = z.object({
   category: z.string().optional(),
@@ -27,15 +30,33 @@ const ICONS: Record<ShopCategory["slug"], typeof BookOpen> = {
   bundles: Package,
 };
 
+// Exact public Shopify handles; do not use titles or prices as identities.
+const SHOPIFY_HANDLE_BY_OFFER: Partial<Record<string, string>> = {
+  "TW-SNAPSHOT-ONE": "truth-weaver-notice-analyzer",
+  "TW-DEEPDIVE-ONE": "truth-weaver-notice-deep-dive-interactive-analysis",
+  "TW-PREMIUM-ONE": "truth-weaver-notice-premium-research-packet",
+  "TW-GUIDE-NOTICE": "truth-weaver-notice-response-guide",
+  "TW-TEMPLATES-NOTICE": "truth-weaver-notice-response-templates",
+  "TW-COURSE-NOTICE": "truth-weaver-notice-basics-course",
+  "TW-BUNDLE-NOTICE": "truth-weaver-notice-complete-bundle",
+};
+
 function ShopPage() {
   const { category: categorySlug, area } = Route.useSearch();
   const category = findCategory(categorySlug);
-  // The app can show its own educational catalog without an external store.
-  const preparedResources = !area
-    ? Object.values(REPORT_OFFERS).filter((offer) => offer.category !== null && (!category || offer.category === category.slug))
+  const query = buildShopQuery(category?.slug, area);
+  const q = useQuery({ queryKey: ["products", query ?? "all"], queryFn: () => fetchProducts(query), staleTime: 60_000, retry: 1 });
+  const products = q.data ?? [];
+  const publishedHandles = new Set(products.map(({ node }) => node.handle));
+  const showPreviews = !area && !q.isLoading;
+  const preparedResources = showPreviews
+    ? Object.values(REPORT_OFFERS).filter((offer) =>
+      offer.category !== null && (!category || offer.category === category.slug) &&
+      !publishedHandles.has(SHOPIFY_HANDLE_BY_OFFER[offer.sku] ?? ""))
     : [];
-  const noticePreviews = !area && !category
-    ? [NOTICE_OFFERS.deepDive, NOTICE_OFFERS.premium]
+  const noticePreviews = showPreviews && !category
+    ? Object.entries(NOTICE_OFFERS).filter(([key, offer]) =>
+      key !== "snapshot" && !publishedHandles.has(SHOPIFY_HANDLE_BY_OFFER[offer.sku] ?? "")).map(([,offer]) => offer)
     : [];
   const hasPlannedOffers = preparedResources.length + noticePreviews.length > 0;
   const pill = (active: boolean) =>
@@ -79,20 +100,32 @@ function ShopPage() {
 
         {category ? <CategoryIntro category={category} /> : !area ? <CategoryOverview /> : null}
 
-        <div data-shop-unavailable className="mt-10 max-w-2xl rounded-2xl border border-gold/25 bg-forest-deep/60 p-6 leading-7 text-parchment/80">
-          <p className="font-serif text-2xl text-parchment">No products available to buy</p>
-          <p className="mt-2">
-            {hasPlannedOffers
-              ? "You can browse the planned offers below. They are previews and cannot be purchased yet."
-              : category
-                ? `No ${category.label.toLowerCase()} are for sale${area ? ` for ${area}` : ""} right now.`
-                : "There are no products to buy in this view. You can still explore legal areas or try the free legal research tool."}
+        {q.isLoading ? (
+          <p role="status" className="mt-10 text-parchment/60">Loading products…</p>
+        ) : q.error ? (
+          <p data-shop-unavailable role="alert" className="mt-10 text-parchment/70">
+            We couldn’t load the current catalog. {hasPlannedOffers ? "The planned offers below are previews, not current availability." : "Please try again shortly."}
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a href="/notice-analyzer" className="rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-ink">Analyze a notice free</a>
-            <a href="/#legal-research" className="rounded-full border border-gold/40 px-5 py-2.5 text-sm font-bold text-gold-soft">Try legal research</a>
+        ) : products.length === 0 ? (
+          <div data-shop-unavailable className="mt-10 max-w-2xl rounded-2xl border border-gold/25 bg-forest-deep/60 p-6 leading-7 text-parchment/80">
+            <p className="font-serif text-2xl text-parchment">No products available to buy</p>
+            <p className="mt-2">
+              {hasPlannedOffers
+                ? "You can browse the planned offers below. They are previews and cannot be purchased yet."
+                : category
+                  ? `No ${category.label.toLowerCase()} are for sale${area ? ` for ${area}` : ""} right now.`
+                  : "There are no products to buy in this view. You can still explore legal areas or try the free legal research tool."}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href="/notice-analyzer" className="rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-ink">Analyze a notice free</a>
+              <a href="/#legal-research" className="rounded-full border border-gold/40 px-5 py-2.5 text-sm font-bold text-gold-soft">Try legal research</a>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div data-product-grid className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((p) => <ProductCard key={p.node.id} product={p} />)}
+          </div>
+        )}
 
         {preparedResources.length > 0 ? (
           <section data-testid="prepared-resource-previews" aria-label="Resources in preparation" className="mt-10">

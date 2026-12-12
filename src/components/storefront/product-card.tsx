@@ -14,8 +14,8 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
   const variant = selectStorefrontVariant(p.variants.edges.map((entry) => entry.node), p.tags);
   const img = p.images.edges[0]?.node;
   const held = !!variant && !isStorefrontVariantSellable(variant.id, p.tags);
-  const retiredSnapshot = variant?.id === "gid://shopify/ProductVariant/68176830562525";
-  const purchasable = !!variant?.availableForSale && !held;
+  const retiredSnapshot = p.handle === "truth-weaver-notice-analyzer" || variant?.id === "gid://shopify/ProductVariant/68176830562525";
+  const purchasable = !!variant?.availableForSale && !held && !retiredSnapshot;
 
   const add = async () => {
     if (!variant || !purchasable) return;
@@ -35,7 +35,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className="font-semibold text-gold-soft">{retiredSnapshot ? "Use the free explainer" : formatPrice(variant?.price ?? p.priceRange.minVariantPrice)}</span>
           <button onClick={add} disabled={isLoading || !purchasable} className="rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink disabled:opacity-60">
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : retiredSnapshot ? "Retired" : held ? "In development" : purchasable ? "Add to cart" : "Sold out"}
+            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : retiredSnapshot ? "Retired" : held ? "In development · Not for sale" : purchasable ? "Add to cart" : "Sold out"}
           </button>
         </div>
       </div>

@@ -1,9 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("legacy product pages show the real resource and never offer a purchase", async ({ page }) => {
-  const commerceRequests: string[] = [];
+test("known legacy products retain truthful fallback details when the catalog is unavailable", async ({ page }) => {
   await page.route(/^https:\/\/[^/]+\.(?:myshopify|shopify)\.com(?=[:/])/, async (route) => {
-    commerceRequests.push(new URL(route.request().url()).origin);
     await route.abort();
   });
   await page.goto("/product/truth-weaver-notice-response-guide");
@@ -16,11 +14,15 @@ test("legacy product pages show the real resource and never offer a purchase", a
   await expect(page.getByText("Retired from new sales")).toBeVisible();
   await expect(page.getByRole("link", { name: "Orders and fulfillment" })).toHaveAttribute("href", "/fulfillment");
   await expect(page.getByRole("link", { name: "Explain a notice free" })).toHaveAttribute("href", "/notice-analyzer");
-  await expect(page.getByTestId("cart-button")).toHaveCount(0);
-  expect(commerceRequests).toEqual([]);
+  await expect(page.getByRole("button", { name: "Cart", exact: true })).toBeVisible();
 });
 
 test("a missing product has a clear heading and accessible navigation", async ({ page }) => {
+  await page.route(/^https:\/\/[^/]+\.myshopify\.com\//, (route) => route.fulfill({
+    status: route.request().method() === "OPTIONS" ? 204 : 200,
+    headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type,x-shopify-storefront-access-token" },
+    ...(route.request().method() === "OPTIONS" ? {} : { json: { data: { product: null } } }),
+  }));
   await page.goto("/product/playwright-missing-test-only");
   await expect(page.getByRole("heading", { level: 1, name: "Product not found" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Back to shop" })).toHaveAttribute("href", "/shop");
