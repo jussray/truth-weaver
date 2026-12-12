@@ -2,6 +2,8 @@ import { Link, useHydrated } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Globe, Landmark, Menu, Search, X } from "lucide-react";
 
+import { CartDrawer } from "./cart-drawer";
+
 const NAV: { label: string; href: string }[] = [
   { label: "Research", href: "/#legal-research" },
   { label: "Shop", href: "/shop" },
@@ -34,6 +36,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             <a href="/login" className="text-parchment/75 hover:text-gold">Sign in</a>
             <a href="/signup" className="rounded border border-gold/40 px-3 py-1 text-gold hover:bg-gold/10">Create account</a>
             <a href="/account" className="text-parchment/75 hover:text-gold" aria-label="Your Truth Weaver account">Account</a>
+            <CartDrawer />
           </div>
         </div>
       </div>
@@ -54,6 +57,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </nav>
           <div className="ml-auto flex items-center gap-1 md:hidden">
             <a href="/connectors#search" className="rounded-full p-2 text-parchment/75 hover:text-gold" aria-label="Search sources"><Search className="h-5 w-5" /></a>
+            <CartDrawer compact />
           </div>
           <button className="rounded-full p-2 text-parchment lg:hidden" disabled={!hydrated} aria-expanded={open} aria-controls="mobile-nav" aria-label="Menu" onClick={() => setOpen((v) => !v)}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

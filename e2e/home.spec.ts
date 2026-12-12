@@ -22,8 +22,7 @@ test("public storefront homepage renders the cinematic legal storefront", async 
   await page.goto("/connectors");
   await expect(page.getByRole("heading", { name: "How we check sources" })).toBeVisible();
   await expect(page.getByTestId("operator-diagnostics")).toHaveCount(0);
-  await page.goto("/shop");
-  await expect(page.locator("[data-shop-unavailable]")).toContainText("No products available to buy");
+  await expect(page.getByRole("button", { name: "Cart", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
