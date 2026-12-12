@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { ProductCard } from "@/components/storefront/product-card";
 import { SiteChrome } from "@/components/storefront/site-chrome";
-import { REPORT_OFFERS } from "@/lib/commerce/report-catalog";
+import { REPORT_OFFERS, publicReportPreview } from "@/lib/commerce/report-catalog";
 import { NOTICE_OFFERS } from "@/lib/notice-offers";
 import { SHOP_CATEGORIES, buildShopQuery, findCategory, type ShopCategory } from "@/lib/shop-categories";
 import { fetchProducts } from "@/lib/shopify";
@@ -131,17 +131,18 @@ function ShopPage() {
           <section data-testid="prepared-resource-previews" aria-label="Resources in preparation" className="mt-10">
             <h2 className="font-serif text-2xl text-parchment">Resources in preparation</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-parchment/65">
-              These are previews only. Online purchases open after payment and delivery are verified.
+              These are previews only. Checkout is off. The free Notice explainer and printable brief are not part of a paid offer here.
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {preparedResources.map((offer) => (
-                <article key={offer.sku} data-testid="prepared-resource-preview" className="rounded-2xl border border-gold/25 bg-forest-deep/40 p-5">
+              {preparedResources.map((offer) => {
+                const preview = publicReportPreview(offer);
+                return <article key={offer.sku} data-testid="prepared-resource-preview" className="rounded-2xl border border-gold/25 bg-forest-deep/40 p-5">
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">In development · Not for sale</p>
                   <h3 className="mt-3 font-serif text-xl text-parchment">{offer.label}</h3>
-                  <p className="mt-2 text-2xl font-bold text-gold-soft">${offer.priceUsd} planned</p>
-                  <p className="mt-3 text-sm leading-6 text-parchment/70">{offer.summary}</p>
-                </article>
-              ))}
+                  {preview.priceUsd !== null && <p className="mt-2 text-2xl font-bold text-gold-soft">${preview.priceUsd} planned</p>}
+                  <p className="mt-3 text-sm leading-6 text-parchment/70">{preview.summary}</p>
+                </article>;
+              })}
             </div>
           </section>
         ) : null}

@@ -11,12 +11,13 @@ import { fetchProductByHandle, formatPrice } from "@/lib/shopify";
 import { isStorefrontVariantSellable } from "@/lib/commerce/storefront-launch-guard";
 import { useCartStore } from "@/stores/cart-store";
 
-import { REPORT_OFFERS } from "@/lib/commerce/report-catalog";
+import { REPORT_OFFERS, publicReportPreview, type ReportOffer } from "@/lib/commerce/report-catalog";
 import { NOTICE_OFFERS } from "@/lib/notice-offers";
 
-type Preview = { label: string; description: string; priceUsd: number; retired?: true };
-function fromResource({ label, summary, priceUsd }: (typeof REPORT_OFFERS)[keyof typeof REPORT_OFFERS]): Preview {
-  return { label, description: summary, priceUsd };
+type Preview = { label: string; description: string; priceUsd: number | null; retired?: true };
+function fromResource(offer: ReportOffer): Preview {
+  const { summary, priceUsd } = publicReportPreview(offer);
+  return { label: offer.label, description: summary, priceUsd };
 }
 
 // Preserve existing links without querying or trusting any external publication.
@@ -54,7 +55,7 @@ function ProductPage() {
   return (
     <SiteChrome>
       <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
-        {q.isLoading ? (
+        {q.isLoading && !preview ? (
           <p role="status" className="text-parchment/60">Loading product…</p>
         ) : !p && preview ? (
           <div className="grid gap-10 md:grid-cols-2">
@@ -72,7 +73,7 @@ function ProductPage() {
                 </>
               ) : (
                 <>
-                  <p className="mt-3 text-2xl font-semibold text-gold-soft">${preview.priceUsd} planned · Not for sale</p>
+                  <p className="mt-3 text-2xl font-semibold text-gold-soft">{preview.priceUsd === null ? "Not for sale" : `$${preview.priceUsd} planned · Not for sale`}</p>
                   <p className="mt-5 leading-7 text-parchment/75">{preview.description}</p>
                 </>
               )}

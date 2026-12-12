@@ -88,6 +88,17 @@ export const REPORT_OFFERS: Readonly<Record<ReportOfferKey, ReportOffer>> = {
   },
 };
 
+/** Public preview copy only. Historical offer definitions still drive receipt and delivery validation. */
+export function publicReportPreview(offer: ReportOffer): { summary: string; priceUsd: number | null } {
+  if (offer.key === "bundle") {
+    return {
+      summary: "This bundle is on hold. The free Notice explainer and printable Counsel brief are available separately. The bundle’s final contents and price are not yet announced.",
+      priceUsd: null,
+    };
+  }
+  return { summary: offer.summary, priceUsd: offer.priceUsd };
+}
+
 export const REPORT_OFFER_KEYS = Object.keys(REPORT_OFFERS) as ReportOfferKey[];
 
 /** Cart attribute that carries the server-issued purchase claim. Underscore keeps it out of the checkout UI. */
