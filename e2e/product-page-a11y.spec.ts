@@ -35,3 +35,17 @@ test("the catalog explains the free account and links to real free tools", async
   await expect(intro.getByRole("link", { name: "Start free legal research" })).toHaveAttribute("href", "/#legal-research");
   await expect(intro.getByRole("link", { name: "Review a legal notice" })).toHaveAttribute("href", "/notice-analyzer");
 });
+
+test("the bundle preview does not sell the retired Snapshot or advertise a price", async ({ page }) => {
+  await page.route(/^https:\/\/[^/]+\.(?:myshopify|shopify)\.com(?=[:/])/, route => route.abort());
+  await page.goto("/shop?category=bundles");
+  const bundle = page.getByTestId("prepared-resource-preview").filter({ hasText: "Notice Complete Bundle" });
+  await expect(bundle).toContainText("This bundle is on hold");
+  await expect(bundle).toContainText("printable Counsel brief");
+  await expect(bundle).not.toContainText(/\$39|The Notice Snapshot,/);
+  await page.goto("/product/truth-weaver-notice-complete-bundle");
+  await expect(page.getByRole("heading", { level: 1, name: "Notice Complete Bundle" })).toBeVisible();
+  await expect(page.getByText("This bundle is on hold.", { exact: false })).toBeVisible();
+  await expect(page.getByText("$39 planned · Not for sale")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /add to cart|checkout/i })).toHaveCount(0);
+});
