@@ -19,8 +19,9 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Dashboard,
 });
 
-function Dashboard() {
-  const q = useQuery({ queryKey: ["issues"], queryFn: listIssues });
+export function Dashboard() {
+  const { user } = Route.useRouteContext();
+  const q = useQuery({ queryKey: ["issues", user.id], queryFn: listIssues });
   return (
     <CounselPage
       title="Your legal issues"
@@ -45,15 +46,15 @@ function Dashboard() {
       {q.isLoading && <StateBox kind="loading">Loading your issues…</StateBox>}
       {q.error && (
         <StateBox kind="error">
-          Could not load issues: {(q.error as Error).message}{" "}
+          Could not load your issues.{" "}
           <button className="underline" onClick={() => q.refetch()}>Retry</button>
         </StateBox>
       )}
-      {q.data && q.data.length === 0 && (
+      {!q.error && q.data?.length === 0 && (
         <StateBox kind="empty">No issues yet. Start one with “New issue”.</StateBox>
       )}
       <ul className="grid gap-3 sm:grid-cols-2">
-        {q.data?.map((i) => (
+        {!q.error && q.data?.map((i) => (
           <li key={i.id}>
             <Link to="/issues/$issueId" params={{ issueId: i.id }} className={`${tw.card} block hover:border-gold/50`}>
               <p className={tw.label}>{i.issue_area ?? "Unclassified"} · {i.status}</p>
