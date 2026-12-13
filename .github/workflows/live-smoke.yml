@@ -1,0 +1,63 @@
+name: live-smoke
+
+# Scheduled read-only checks of the deployed sites. Never writes data or submits forms.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: truth-weaver-live-smoke
+  cancel-in-progress: false
+
+env:
+  TRUTH_WEAVER_LIVE_URL: https://truthweaver.jussco.company
+  PLAYWRIGHT_BASE_URL: https://truthweaver.jussco.company
+  TRUTH_WEAVER_EXPECT_PARTNER_INTEREST: "true"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - id: http
+        name: HTTP checks (Truth Weaver and Jussco)
+        run: node scripts/live-smoke-http.mjs
+      - uses: oven-sh/setup-bun@v2
+        if: ${{ !cancelled() }}
+        with:
+          bun-version: "1.4.4"
+      - id: deps
+        if: ${{ !cancelled() }}
+        run: bun install --frozen-lockfile
+      - id: browsers
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: bunx playwright install --with-deps --only-shell chromium
+      - id: browser
+        name: Browser checks against production
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: bunx playwright test e2e/live-launch.spec.ts e2e/live-partner-interest.spec.ts --project=desktop-chromium
+      - name: Open or update an alert issue on failure
+        if: ${{ failure() && github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Live smoke failing"' --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Still failing: $RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Live smoke failing" --body "Scheduled read-only live checks failed: $RUN_URL"
+          fi

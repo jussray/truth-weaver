@@ -24,7 +24,7 @@ async function ownerId() {
 
 export async function loadInquiries(): Promise<InquiryLead[]> {
   const userId = await ownerId();
-  const { data, error } = await supabase.from("tw_inquiries").select("*").eq("user_id", userId).order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("tw_inquiries").select("*").eq("user_id", userId).neq("category", "partner_lawyer_interest").order("created_at", { ascending: false });
   if (error) throw new Error("Your inquiries could not be loaded. Try again.");
   return (data ?? []) as InquiryLead[];
 }
