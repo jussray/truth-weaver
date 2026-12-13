@@ -78,6 +78,13 @@
       "when": 1797039053468,
       "tag": "0010_tw_optional_workspace_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797039053469,
+      "tag": "0011_private_account_profiles",
+      "breakpoints": true
     }
   ]
 }

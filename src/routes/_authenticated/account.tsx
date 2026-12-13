@@ -1,4 +1,5 @@
 import { AccountPreferences } from "@/components/auth/account-preferences";
+import { AccountProfile } from "@/components/auth/account-profile";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -50,6 +51,7 @@ function AccountPage() {
           <button onClick={signOut} className={`${tw.ghost} mt-4`}>Sign out</button>
         </section>
         <AccountPreferences key={user.id} userId={user.id} />
+        <AccountProfile key={`profile-${user.id}`} userId={user.id} />
         <section className={tw.card}>
           <h2 className="font-serif text-xl">Purchases &amp; reports</h2>
           <p className="mt-2 text-sm text-parchment/70">Connect your Shopify customer login through the store's secure sign-in to match purchases to your Truth Weaver account. Connecting does not count as payment or unlock a report.</p>

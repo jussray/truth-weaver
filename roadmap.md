@@ -1,5 +1,13 @@
 # Roadmap
 
+## Signup and published inbox verification (2026-12-11)
+- [x] Mount managed Apple and Google signup controls; regression tests verify identity-before-navigation and safe return paths. Real provider sign-in remains unverified.
+- [ ] Verify published founder inbox and preferences ownership; production session availability is not established.
+- [ ] Shopify custom-app installation: requires installation by the store owner in Shopify Dev Dashboard; draft tools cannot install apps.
+- [x] Add private display name and avatar; desktop/mobile test-account save/reload, avatar removal, image failure/recovery and foreign/anonymous profile denial verified. Existing preferences and roles remain unchanged.
+- [x] Reconcile the refreshed draft with current main, preserving security and lawyer-service changes; profile migration/snapshot renumbered to 0011. Focused tests, browser checks and automatic preview compilation pass; no publication.
+
+
 ## Selected security repairs (2026-12-11)
 - [x] Restrict merchant role checks to the authenticated caller in the live database.
 - [x] Replace reusable Snapshot report links with bounded private bytes and revocation rechecks; 572 Vitest, 2 Node and 21 Python tests pass, focused lint and preview build pass, and a live signed-in check confirmed foreign merchant-role denial.

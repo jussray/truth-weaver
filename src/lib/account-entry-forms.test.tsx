@@ -17,6 +17,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
   useNavigate: () => doubles.navigate,
 }));
 vi.mock("@/components/auth/lovable-sign-in-button", () => ({ LovableSignInButton: () => null }));
+vi.mock("@/components/auth/social-sign-in-buttons", () => ({ SocialSignInButtons: () => null }));
 vi.mock("@/components/counsel/page", () => ({
   CounselPage: ({ children }: { children: ReactNode }) => <>{children}</>,
   StateBox: ({ kind, children }: { kind: string; children: ReactNode }) => (

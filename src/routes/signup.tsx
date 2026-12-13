@@ -3,10 +3,11 @@ import { z } from "zod";
 import { safeAccountPath } from "@/lib/account-entry";
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { CounselPage, StateBox, tw } from "@/components/counsel/page";
 import { LovableSignInButton } from "@/components/auth/lovable-sign-in-button";
+import { SocialSignInButtons } from "@/components/auth/social-sign-in-buttons";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/signup")({
@@ -20,6 +21,9 @@ export function SignupPage() {
   const navigate = useNavigate();
   const { redirect } = Route.useSearch();
   const destination = safeAccountPath(redirect);
+  const onSocialSignedIn = useCallback(async (path: string) => {
+    await navigate({ to: path, replace: true });
+  }, [navigate]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -71,6 +75,7 @@ export function SignupPage() {
       ) : (
         <form inert={!ready} aria-busy={!ready || busy} onSubmit={submit} className={`${tw.card} mx-auto max-w-md space-y-4`}>
           <LovableSignInButton onSignedIn={() => navigate({ to: destination, replace: true })} />
+          <SocialSignInButtons destination={redirect} onSignedIn={onSocialSignedIn} />
           <div className="flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-parchment/50">
             <span className="h-px flex-1 bg-parchment/15" />
             or
