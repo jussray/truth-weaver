@@ -25,6 +25,11 @@ function LawyersPage() {
       <p className="text-sm text-parchment/70">For urgent deadlines, contact a licensed lawyer, legal aid, court self-help center or an official referral service directly. Do not wait for this preview.</p>
       <Link to="/lawyer-workspace" className={tw.ghost}>Lawyer listing draft and intake inbox</Link>
     </section>
+    <section data-testid="partner-interest-cta" className={`${tw.card} mt-6 space-y-4`}>
+      <h2 className="font-serif text-2xl">Are you a lawyer?</h2>
+      <p className="leading-7 text-parchment/75">Tell us you are interested in partner listings before they open. A free account is required so we can reply. Sending interest is not an application or agreement, and nothing is published or charged.</p>
+      <Link to="/partner-interest" className={tw.btn}>Express partner interest</Link>
+    </section>
     <details className={`${tw.card} mt-6`}><summary className="cursor-pointer text-gold">Why partner sessions are still on hold</summary><p className="mt-3 text-sm leading-6 text-parchment/75">Separating the fees is not legal clearance. Advertising, referral, privacy and unauthorized-practice rules need review in each jurisdiction. Arizona ABS, the Utah sandbox and certified referral services do not automatically authorize Truth Weaver. Legal fee sharing is disabled everywhere.</p><div className="mt-3 flex flex-wrap gap-4 text-sm text-gold"><a href="https://www.njcourts.gov/sites/default/files/notices/2017/06/n170621f.pdf" target="_blank" rel="noreferrer">NJ joint opinion 732/44/54 (2017)</a><a href="https://nysba.org/ethics-opinion-1132/" target="_blank" rel="noreferrer">NYSBA opinion 1132 (2017)</a></div><p className="mt-3 text-xs text-parchment/60">Dated, fact-specific references, not current approval of this model. Governing law is the authority.</p></details>
   </CounselPage>;
 }

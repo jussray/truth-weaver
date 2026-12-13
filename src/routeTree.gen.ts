@@ -28,6 +28,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated/fulfillment'
 import { Route as AuthenticatedLawyerWorkspaceRouteImport } from './routes/_authenticated/lawyer-workspace'
 import { Route as AuthenticatedOwnerToolsRouteImport } from './routes/_authenticated/owner-tools'
+import { Route as AuthenticatedPartnerInterestRouteImport } from './routes/_authenticated/partner-interest'
 import { Route as AuthenticatedVendorInviteRouteImport } from './routes/_authenticated/vendor-invite'
 import { Route as GuidesPhiladelphiaEvictionNoticeRouteImport } from './routes/guides.philadelphia-eviction-notice'
 import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
@@ -139,6 +140,12 @@ const AuthenticatedOwnerToolsRoute = AuthenticatedOwnerToolsRouteImport.update({
   path: '/owner-tools',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPartnerInterestRoute =
+  AuthenticatedPartnerInterestRouteImport.update({
+    id: '/partner-interest',
+    path: '/partner-interest',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVendorInviteRoute =
   AuthenticatedVendorInviteRouteImport.update({
     id: '/vendor-invite',
@@ -235,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
   '/lawyer-workspace': typeof AuthenticatedLawyerWorkspaceRoute
   '/owner-tools': typeof AuthenticatedOwnerToolsRoute
+  '/partner-interest': typeof AuthenticatedPartnerInterestRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
@@ -267,6 +275,7 @@ export interface FileRoutesByTo {
   '/fulfillment': typeof AuthenticatedFulfillmentRoute
   '/lawyer-workspace': typeof AuthenticatedLawyerWorkspaceRoute
   '/owner-tools': typeof AuthenticatedOwnerToolsRoute
+  '/partner-interest': typeof AuthenticatedPartnerInterestRoute
   '/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
@@ -303,6 +312,7 @@ export interface FileRoutesById {
   '/_authenticated/fulfillment': typeof AuthenticatedFulfillmentRoute
   '/_authenticated/lawyer-workspace': typeof AuthenticatedLawyerWorkspaceRoute
   '/_authenticated/owner-tools': typeof AuthenticatedOwnerToolsRoute
+  '/_authenticated/partner-interest': typeof AuthenticatedPartnerInterestRoute
   '/_authenticated/vendor-invite': typeof AuthenticatedVendorInviteRoute
   '/guides/philadelphia-eviction-notice': typeof GuidesPhiladelphiaEvictionNoticeRoute
   '/merchant/audit-log': typeof MerchantAuditLogRoute
@@ -339,6 +349,7 @@ export interface FileRouteTypes {
     | '/fulfillment'
     | '/lawyer-workspace'
     | '/owner-tools'
+    | '/partner-interest'
     | '/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
@@ -371,6 +382,7 @@ export interface FileRouteTypes {
     | '/fulfillment'
     | '/lawyer-workspace'
     | '/owner-tools'
+    | '/partner-interest'
     | '/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
@@ -406,6 +418,7 @@ export interface FileRouteTypes {
     | '/_authenticated/fulfillment'
     | '/_authenticated/lawyer-workspace'
     | '/_authenticated/owner-tools'
+    | '/_authenticated/partner-interest'
     | '/_authenticated/vendor-invite'
     | '/guides/philadelphia-eviction-notice'
     | '/merchant/audit-log'
@@ -577,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOwnerToolsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/partner-interest': {
+      id: '/_authenticated/partner-interest'
+      path: '/partner-interest'
+      fullPath: '/partner-interest'
+      preLoaderRoute: typeof AuthenticatedPartnerInterestRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vendor-invite': {
       id: '/_authenticated/vendor-invite'
       path: '/vendor-invite'
@@ -701,6 +721,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFulfillmentRoute: typeof AuthenticatedFulfillmentRoute
   AuthenticatedLawyerWorkspaceRoute: typeof AuthenticatedLawyerWorkspaceRoute
   AuthenticatedOwnerToolsRoute: typeof AuthenticatedOwnerToolsRoute
+  AuthenticatedPartnerInterestRoute: typeof AuthenticatedPartnerInterestRoute
   AuthenticatedVendorInviteRoute: typeof AuthenticatedVendorInviteRoute
   AuthenticatedIssuesIssueIdRoute: typeof AuthenticatedIssuesIssueIdRoute
   AuthenticatedIssuesNewRoute: typeof AuthenticatedIssuesNewRoute
@@ -713,6 +734,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRoute,
   AuthenticatedLawyerWorkspaceRoute: AuthenticatedLawyerWorkspaceRoute,
   AuthenticatedOwnerToolsRoute: AuthenticatedOwnerToolsRoute,
+  AuthenticatedPartnerInterestRoute: AuthenticatedPartnerInterestRoute,
   AuthenticatedVendorInviteRoute: AuthenticatedVendorInviteRoute,
   AuthenticatedIssuesIssueIdRoute: AuthenticatedIssuesIssueIdRoute,
   AuthenticatedIssuesNewRoute: AuthenticatedIssuesNewRoute,
