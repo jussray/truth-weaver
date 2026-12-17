@@ -40,7 +40,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
-      <header className="sticky top-0 z-40 border-b border-gold/15 bg-ink/85 backdrop-blur-xl">
+      <header className="glass-panel sticky top-0 z-40 border-b">
         <div className="mx-auto flex max-w-[96rem] items-center gap-4 px-4 py-3 sm:px-6">
           <Link to="/" className="group flex min-w-0 items-center gap-3">
             <Landmark className="h-10 w-10 shrink-0 text-gold drop-shadow-[0_0_12px_var(--gold)] transition group-hover:scale-105 sm:h-12 sm:w-12" aria-hidden />
@@ -50,7 +50,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.22em] text-parchment/70 sm:block">Real law. Real tools. Real impact.</span>
             </span>
           </Link>
-          <nav aria-label="Primary" className="ml-auto hidden items-center gap-7 text-sm text-parchment/85 lg:flex">
+          <nav aria-label="Primary" className="rise-stagger ml-auto hidden items-center gap-7 text-sm text-parchment/85 lg:flex">
             {NAV.map((n) => (
               <a key={n.label} href={n.href} className="relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform hover:text-gold hover:after:scale-x-100">{n.label}</a>
             ))}
@@ -70,10 +70,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <main id="main">{children}</main>
-      <div className="border-y border-gold/15 bg-[linear-gradient(90deg,var(--forest-deep),var(--ink),color-mix(in_oklab,var(--violet-accent)_30%,var(--ink)))] px-4 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.34em] text-parchment/75">
+      <div className="scroll-reveal border-y border-gold/15 bg-[linear-gradient(90deg,var(--forest-deep),var(--ink),color-mix(in_oklab,var(--violet-accent)_30%,var(--ink)))] px-4 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.34em] text-parchment/75">
         Knowledge empowers people · Law strengthens communities · Tools turn rights into real change
       </div>
-      <footer className="bg-ink px-5 py-10 text-sm text-parchment/60 sm:px-6">
+      <footer className="glass-panel scroll-reveal border-t px-5 py-10 text-sm text-parchment/60 sm:px-6">
         <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-[1.4fr_1fr]">
           <div>
             <p className="font-serif text-lg tracking-[0.16em] text-parchment">TRUTH WEAVER COUNSEL</p>
