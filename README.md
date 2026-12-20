@@ -1,5 +1,14 @@
 # Truth Weaver
 
+## Current production evidence — 2026-12-20
+
+**Current main:** `78748715597056dd719f6a97f15f98fa9d6dfa4f`.
+
+The [live-smoke run](https://github.com/jussray/truth-weaver/actions/runs/50683076119) passed for this exact main SHA. That is evidence for the smoke-tested public product path, not proof of exhaustive jurisdiction coverage, every legal issue, or paid report delivery. The product's source-bound, fail-closed legal authority rules below remain controlling.
+
+**Commercial/runtime boundary:** paid report delivery remains held; the prior production schema/migration permission failure has not been cleared by this public smoke. Do not describe paid reports, checkout, or complete database-backed fulfillment as available without fresh schema, provider, receipt and end-to-end delivery evidence.
+
+
 Truth Weaver is a standalone, evidence-first legal-navigation product. Founder Control Room may consume its provenance and receipts, but FCR is not Truth Weaver's product identity.
 
 The governing law is the authority. Model output, summaries, legal books, confidence, prior answers, fingerprints, and continuity cookies never outrank governing law.
