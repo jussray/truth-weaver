@@ -2,7 +2,7 @@
 
 ## Current production evidence — 2026-12-20
 
-**Current main:** `78748715597056dd719f6a97f15f98fa9d6dfa4f`.
+**Application-code commit tested by live-smoke:** `78748715597056dd719f6a97f15f98fa9d6dfa4f`. This README status addition is documentation-only.
 
 The [live-smoke run](https://github.com/jussray/truth-weaver/actions/runs/50683076119) passed for this exact main SHA. That is evidence for the smoke-tested public product path, not proof of exhaustive jurisdiction coverage, every legal issue, or paid report delivery. The product's source-bound, fail-closed legal authority rules below remain controlling.
 
