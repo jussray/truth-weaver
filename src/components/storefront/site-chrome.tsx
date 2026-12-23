@@ -23,6 +23,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-gold focus:px-3 focus:py-2 focus:text-ink">
         Skip to content
       </a>
+      <div role="note" data-testid="in-development-banner" className="border-b border-gold/30 bg-ink px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.28em] text-gold sm:text-xs">
+        In development · not for sale
+        <span className="mt-0.5 block text-[10px] font-normal normal-case tracking-normal text-parchment/70 sm:mt-0 sm:inline sm:before:content-['—_']">Free legal research preview; nothing here is offered for purchase yet.</span>
+      </div>
       <div className="border-b border-gold/15 bg-[linear-gradient(90deg,var(--forest-deep),var(--ink)_45%,color-mix(in_oklab,var(--violet-accent)_35%,var(--ink)))]">
         <div className="mx-auto flex max-w-[96rem] items-center justify-between gap-4 px-4 py-2 sm:px-6">
           <p className="min-w-0 flex-1 truncate text-center text-[10px] font-semibold uppercase tracking-[0.34em] text-gold-soft sm:text-[11px] lg:text-left xl:pl-[22rem]">
