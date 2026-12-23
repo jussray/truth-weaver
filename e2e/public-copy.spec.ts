@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("home leads to free research, keeps Shop and all eleven areas", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /Understand the Law/ })).toBeVisible();
+  await expect(page.getByTestId("in-development-banner")).toContainText("In development · not for sale");
   await expect(page.getByText("The Notice Analyzer is free with sign-in.", { exact: false }).first()).toBeVisible();
   await expect(page.locator("#top")).not.toContainText(/source-aware|jurisdiction-aware|instant digital access/i);
   await expect(page.locator("[data-legal-areas] article")).toHaveCount(11);
