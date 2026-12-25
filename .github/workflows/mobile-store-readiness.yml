@@ -33,8 +33,20 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
-      - name: Record exact proof subject
-        run: echo "proof_subject=$(git rev-parse HEAD)"
+      - name: Record and verify exact proof subject
+        id: proof
+        env:
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          WORKFLOW_CONTEXT_SHA: ${{ github.sha }}
+          PROOF_RECEIPT: ${{ runner.temp }}/mobile-proof-subject.txt
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$WORKFLOW_CONTEXT_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$actual" = "$EXPECTED_HEAD_SHA"
+          printf 'proof_subject=%s\nworkflow_context_sha=%s\nscope=unsigned-javascript-bundles-only\n' "$actual" "$WORKFLOW_CONTEXT_SHA" | tee "$PROOF_RECEIPT"
+          printf 'proof_subject=%s\n' "$actual" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
@@ -55,8 +67,9 @@ jobs:
       - name: Retain bundle proof
         uses: actions/upload-artifact@v4
         with:
-          name: truth-weaver-mobile-bundles-${{ github.sha }}
+          name: truth-weaver-mobile-bundles-${{ steps.proof.outputs.proof_subject }}
           path: |
+            ${{ runner.temp }}/mobile-proof-subject.txt
             mobile/dist/android
             mobile/dist/ios
           if-no-files-found: error
