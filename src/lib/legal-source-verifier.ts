@@ -63,7 +63,7 @@ export async function retrieveLegalSourceText(
       await response.body?.cancel().catch(() => {});
       return failed("source fetch failed or redirected: " + response.status);
     }
-    const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const contentType = ((response.headers.get("content-type") || "").split(";")[0] ?? "").trim().toLowerCase();
     if (!["text/html","application/xhtml+xml","text/plain","application/json"].includes(contentType)) {
       await response.body?.cancel().catch(() => {});
       return failed("unsupported content type; no text evidence");

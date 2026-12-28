@@ -18,6 +18,7 @@ describe("bounded legal retrieval", () => {
   it("keeps oversized, aborted, blank and unsupported body responses unverified",async()=>{
     for(const response of [
       fixture("x".repeat(1_000_001)), fixture("    "),fixture("pdf","application/pdf"),
+      new Response(new Uint8Array([49]),{status:200}),
       fixture(new ReadableStream({pull(controller){controller.error(new Error("stream aborted"));}})),
     ]){
       const r=await retrieve(async()=>response);
@@ -49,7 +50,8 @@ describe("response composition",()=>{
   it("never echoes model propositions, invented dates, procedure or legal guarantees even when a citation matched",()=>{
     const r=composeUnverifiedResearchFields({parsed,checked:[source],jurisdiction,historical:false});
     expect(r).not.toBeNull();
-    const f=r!.findings[0];
+    const f=r?.findings[0];
+    if (!f) throw new Error("Expected one supported finding");
     expect(f.citationVerified).toBe(true);expect(f.truthState).toBe("SUPPORTED");
     expect(f.citation).toBe(model.citation);expect(f.issuingBody).toBe(source.issuingBody);
     expect(f.effectiveDate).toBeNull();expect(f.currentnessNote).toBeNull();

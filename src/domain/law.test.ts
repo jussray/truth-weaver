@@ -193,7 +193,7 @@ describe("legal navigator independent evidence boundary", () => {
     const now = new Date("2026-12-28T12:00:00Z");
     expect(datedLawVersionRequired("", "", now)).toBe(false);
     expect(datedLawVersionRequired("2026-12-28", "2026-12-28", now)).toBe(false);
-    for (const [event, asOf] of [["2026-12-27",""],["","2020-01-01"],["","2026-12-29"],["","2026-02-30"],["bad",""],["2026-12-28","2026-12-01"]]) {
+    for (const [event, asOf] of [["2026-12-27",""],["","2020-01-01"],["","2026-12-29"],["","2026-02-30"],["bad",""],["2026-12-28","2026-12-01"]] as const) {
       expect(datedLawVersionRequired(event, asOf, now)).toBe(true);
     }
   });
