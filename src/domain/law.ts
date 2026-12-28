@@ -151,6 +151,8 @@ export type FindingContext = {
   currentnessCheckedAt?: string | null;
   asOfDate?: string | null;
   now?: Date;
+  /** Trusted verifier-only evidence, never a manual checkbox or model assertion. */
+  independentPrimaryEvidence?: { sourceId: string; jurisdictionId: string; citation: string; currentnessCheckedAt: string; asOfDate: string }[];
 };
 
 export type GuardResult = {
@@ -171,8 +173,22 @@ export function evaluateVerifiedLaw(ctx: FindingContext): GuardResult {
   const blockers: string[] = [];
   const primary = ctx.sources.filter(isPrimaryLaw);
   const confirmedPrimary = primary.filter(
-    (source) => source.is_official === true || source.is_authentic === true,
+    (source) => (source.is_official === true || source.is_authentic === true) && source.jurisdiction_id === ctx.jurisdictionId,
   );
+  const checkedAt = Date.parse(ctx.currentnessCheckedAt ?? "");
+  const now = ctx.now ?? new Date();
+  const validCurrentness = Number.isFinite(checkedAt) && checkedAt <= now.getTime();
+  const proofDate = ctx.asOfDate || (validCurrentness ? new Date(checkedAt).toISOString().slice(0, 10) : "");
+  const proofDay = new Date(proofDate + "T00:00:00.000Z");
+  const validProofDate = /^\d{4}-\d{2}-\d{2}$/.test(proofDate) && Number.isFinite(proofDay.getTime()) &&
+    proofDay.toISOString().slice(0, 10) === proofDate &&
+    proofDate <= now.toISOString().slice(0, 10) &&
+    (ctx.asOfDate || proofDate === now.toISOString().slice(0, 10));
+  const proofBound = validProofDate && confirmedPrimary.some(source => source.id && ctx.independentPrimaryEvidence?.some(proof =>
+    proof.sourceId === source.id && proof.jurisdictionId === ctx.jurisdictionId &&
+    proof.citation.trim() === ctx.citation?.trim() && proof.currentnessCheckedAt === ctx.currentnessCheckedAt &&
+    proof.asOfDate === proofDate
+  ));
 
   if (!ctx.jurisdictionId) blockers.push("Jurisdiction is unresolved.");
   if (primary.length === 0) blockers.push("No qualifying primary-law source is attached.");
@@ -182,7 +198,9 @@ export function evaluateVerifiedLaw(ctx: FindingContext): GuardResult {
   } else if (primary.length > 0 && confirmedPrimary.length === 0) {
     blockers.push("No attached primary-law source is confirmed official or authentic.");
   }
-  if (!ctx.currentnessCheckedAt) blockers.push("Currentness / as-of status has not been checked.");
+  if (!validCurrentness) blockers.push("Currentness / as-of status has not been checked.");
+  if (ctx.contrarySources?.length) blockers.push("Contrary authority is unresolved.");
+  if (!proofBound) blockers.push("No independently verified primary-source evidence is bound to this jurisdiction, citation and date.");
 
   if (blockers.length === 0) {
     return { allowed: true, resolvedState: "VERIFIED LAW", blockers: [] };
@@ -209,6 +227,87 @@ export function resolveTruthState(requested: TruthState, ctx: FindingContext): G
     return { allowed: true, resolvedState: requested, blockers: [] };
   }
   return evaluateVerifiedLaw(ctx);
+}
+
+/** Mixed named governing systems need separate scoped research, not first-match precedence. */
+export function hasConflictingJurisdictionHints(place: string): boolean {
+  const groups = [
+    /philadelphia|pennsylvania|\bpa\b|united states|\bu\.?s\.?\b/i,
+    /nigeria/i, /thailand/i, /canada/i,
+    /united kingdom|\buk\b|england|wales|scotland|northern ireland/i,
+    /european union|\beu\b/i,
+  ];
+  return groups.filter(pattern => pattern.test(place)).length > 1;
+}
+
+/** A source link is eligible only on the explicitly registered HTTPS host.
+ * Do not trust arbitrary subdomains, credentials, custom ports or redirects. */
+export function registeredLegalSourceUrl(url: string, domain: string): boolean {
+  try {
+    const candidate = new URL(url);
+    return candidate.protocol === "https:" && !candidate.username && !candidate.password &&
+      !candidate.port && (candidate.hostname === domain || candidate.hostname === "www." + domain);
+  } catch { return false; }
+}
+
+/** Any dated question other than today's requires version-specific evidence.
+ * Invalid/future dates are unresolved, not an excuse to use today's text. */
+export function datedLawVersionRequired(eventDate: string, asOfDate: string, now = new Date()): boolean {
+  const today = now.toISOString().slice(0, 10);
+  return [eventDate, asOfDate].filter(Boolean).some(date => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return true;
+    const parsed = new Date(date + "T00:00:00.000Z");
+    return !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date || date !== today;
+  });
+}
+
+function citationTokens(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+export function citationInRetrievedText(citation: string | null, bodyText: string): boolean {
+  if (!citation || !bodyText) return false;
+  const normalized = citationTokens(citation);
+  if (normalized.split(" ").length < 2) return false;
+  return (" " + citationTokens(bodyText) + " ").includes(" " + normalized + " ");
+}
+
+export type NavigatorEvidenceSource = {
+  sourceType: string; sourceRole: string; jurisdiction: string; isOfficial: boolean;
+  retrieved: boolean; currentText: boolean; bodyText: string;
+};
+
+/** Citation/current-text evidence belongs to the same independently retrieved
+ * in-jurisdiction primary source. It supports research, not a model's legal
+ * interpretation or applicability determination. */
+export function assessNavigatorSourceEvidence(input: {
+  sources: readonly NavigatorEvidenceSource[];
+  jurisdictionLayers: readonly string[];
+  citation: string | null;
+  datedVersionRequired: boolean;
+  contraryAuthority: string | null;
+}) {
+  const matches = input.sources.filter(source => source.retrieved && source.isOfficial &&
+    input.jurisdictionLayers.includes(source.jurisdiction) &&
+    isPrimaryLaw({ source_type: source.sourceType, source_role: source.sourceRole }) &&
+    citationInRetrievedText(input.citation, source.bodyText));
+  const citationVerified = matches.length > 0;
+  const blockers: string[] = [];
+  let truthState: TruthState = "UNVERIFIED LAW";
+  if (!citationVerified) blockers.push("No independently retrieved primary source in the requested jurisdiction contains the complete citation.");
+  else {
+    truthState = "SUPPORTED";
+    if (!matches.some(source => source.currentText)) blockers.push("The matching primary source is not a registered current-text source.");
+    blockers.push("A matched citation does not independently establish the governing proposition, applicability, amendments, exceptions, or current legal effect.");
+  }
+  if (input.datedVersionRequired) {
+    truthState = citationVerified ? "STALE" : "UNVERIFIED LAW";
+    blockers.push("The requested date or legal version is unresolved; today's text cannot verify law on that date.");
+  }
+  if (input.contraryAuthority?.trim()) {
+    truthState = "UNVERIFIED LAW";
+    blockers.push("Contrary or superseding authority is reported or unresolved; independently reconcile it before promoting the proposition.");
+  }
+  return { truthState, citationVerified, blockers };
 }
 
 export const RED_TEAM_CATEGORIES = [
