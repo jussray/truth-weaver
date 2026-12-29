@@ -1,7 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
 
-import { evaluateVerifiedLaw } from "@/domain/law";
+import { retrieveLegalSourceText, composeUnverifiedResearchFields, visibleSource, type CheckedSource } from "./legal-source-verifier";
 import { createLovableAiGatewayRunIdFetch } from "./ai-run-id.server";
 import {
   historicalVersionRequired,
@@ -20,23 +20,8 @@ import {
 
 const MODEL = "openai/gpt-6-astra";
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
-const RESEARCH_VERSION = "legal-navigator.v1";
+const RESEARCH_VERSION = "legal-navigator.v2";
 
-type CheckedSource = {
-  url: string;
-  title: string | null;
-  sourceType: string;
-  sourceRole: string;
-  authorityClass: "PRIMARY LAW" | "DISCOVERY";
-  jurisdiction: string;
-  issuingBody: string;
-  isOfficial: boolean;
-  retrieved: boolean;
-  retrievalStatus: string;
-  retrievedAt: string | null;
-  currentText: boolean;
-  bodyText: string;
-};
 
 function runtimeVersion() {
   return (
@@ -57,84 +42,22 @@ function normalizeUrl(value: string) {
   }
 }
 
-function htmlToSearchText(value: string) {
-  return value
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/\s+/g, " ")
-    .slice(0, 500_000)
-    .toLowerCase();
-}
-
-function citationAppearsInText(citation: string | null, text: string) {
-  if (!citation || !text) return false;
-  const normalizedCitation = citation
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-  const tokens = normalizedCitation
-    .split(/\s+/)
-    .filter((token) => token.length >= 3 || /^\d+$/.test(token));
-  if (tokens.length < 2) return false;
-  const significant = tokens.slice(-4);
-  return significant.every((token) => text.includes(token));
-}
-
-async function checkSource(url: string, title: string | null): Promise<CheckedSource | null> {
+async function checkSource(url: string, _title: string | null, allowedDomains: readonly string[]): Promise<CheckedSource | null> {
   const registry = sourceRegistryForUrl(url);
-  if (!registry) return null;
-
-  let retrieved = false;
-  let retrievalStatus = "not fetched";
-  let bodyText = "";
-  let retrievedAt: string | null = null;
-
-  try {
-    const response = await fetch(url, {
-      method: "GET",
-      redirect: "follow",
-      headers: {
-        Accept: "text/html,application/xhtml+xml,text/plain,application/pdf;q=0.8,*/*;q=0.5",
-        "User-Agent": "TruthWeaver/1.0 legal-source-verifier",
-      },
-      signal: AbortSignal.timeout(8_000),
-    });
-    retrievalStatus = String(response.status) + " " + response.statusText;
-    if (response.ok) {
-      retrieved = true;
-      retrievedAt = new Date().toISOString();
-      const contentType = response.headers.get("content-type") || "";
-      if (contentType.includes("text") || contentType.includes("html") || contentType.includes("json")) {
-        bodyText = htmlToSearchText(await response.text());
-      }
-    }
-  } catch (error) {
-    retrievalStatus = error instanceof Error ? error.message : "source fetch failed";
-  }
-
+  if (!registry || !allowedDomains.includes(registry.domain)) return null;
+  const retrieval = await retrieveLegalSourceText(url, registry.domain, allowedDomains);
   return {
     url: normalizeUrl(url),
-    title,
+    title: null,
     sourceType: registry.sourceType,
     sourceRole: registry.sourceRole,
     authorityClass: registry.sourceRole === "primary" ? "PRIMARY LAW" : "DISCOVERY",
     jurisdiction: registry.jurisdiction,
     issuingBody: registry.issuingBody,
     isOfficial: true,
-    retrieved,
-    retrievalStatus,
-    retrievedAt,
     currentText: registry.currentText,
-    bodyText,
+    ...retrieval,
   };
-}
-
-function visibleSource(source: CheckedSource) {
-  const { bodyText: _bodyText, ...visible } = source;
-  return visible;
 }
 
 async function failClosed(
@@ -298,75 +221,31 @@ export async function researchLegalSituationOnServer(input: LegalNavigatorInput)
   }>;
   const discovered = rawSources
     .filter((source) => source.sourceType === "url" && source.url)
-    .map((source) => ({ url: normalizeUrl(source.url || ""), title: source.title || null }));
+    .map((source) => ({ url: normalizeUrl(source.url || ""), title: source.title || null }))
+    .filter(source => {
+      const registry = sourceRegistryForUrl(source.url);
+      return registry && jurisdiction.allowedDomains.includes(registry.domain);
+    });
+  const boundedSources = Array.from(new Map(discovered.map(source => [source.url, source])).values()).slice(0, 24);
 
-  if (discovered.length === 0) {
+  if (boundedSources.length === 0) {
     return failClosed(
       input,
       "LIVE_RETRIEVAL_UNAVAILABLE",
-      "The model returned no live URL sources, so Truth Weaver refused to treat the answer as legal research.",
+      "The model returned no eligible live URL sources for the requested jurisdiction, so Truth Weaver refused to treat the answer as legal research.",
     );
   }
 
   const checked = (
-    await Promise.all(discovered.map((source) => checkSource(source.url, source.title)))
+    await Promise.all(boundedSources.map((source) => checkSource(source.url, source.title, jurisdiction.allowedDomains)))
   ).filter((source): source is CheckedSource => Boolean(source));
 
-  const checkedByUrl = new Map(checked.map((source) => [normalizeUrl(source.url), source]));
   const historical = historicalVersionRequired(input);
-  const checkedAt = new Date().toISOString();
-
-  const findings = parsed.findings.map((finding) => {
-    const referenced = finding.sourceUrls
-      .map((url) => checkedByUrl.get(normalizeUrl(url)))
-      .filter((source): source is CheckedSource => Boolean(source));
-
-    const citationVerified = referenced.some((source) =>
-      citationAppearsInText(finding.citation, source.bodyText),
-    );
-    const currentnessChecked = !historical && referenced.some(
-      (source) => source.retrieved && source.currentText,
-    );
-
-    const guard = evaluateVerifiedLaw({
-      jurisdictionId: jurisdiction.layers.join(" > ") || null,
-      sources: referenced.map((source) => ({
-        source_type: source.sourceType,
-        source_role: source.sourceRole,
-        is_official: source.isOfficial,
-        is_authentic: source.isOfficial,
-        jurisdiction_id: source.jurisdiction,
-      })),
-      citation: finding.citation,
-      officialStatusKnown: referenced.length > 0,
-      currentnessCheckedAt: currentnessChecked ? checkedAt : null,
-      asOfDate: input.asOfDate || input.eventDate || null,
-    });
-
-    const blockers = [...guard.blockers];
-    let truthState = guard.resolvedState;
-
-    if (guard.allowed && !citationVerified) {
-      truthState = "UNVERIFIED LAW";
-      blockers.push("The proposed citation was not independently matched in retrieved source text.");
-    }
-    if (historical) {
-      truthState = truthState === "VERIFIED LAW" ? "STALE" : truthState;
-      blockers.push("Historical event detected: the version of law in force on the relevant date still needs explicit verification.");
-    }
-    if (referenced.length === 0) {
-      truthState = "UNVERIFIED LAW";
-      blockers.push("No model-cited URL matched the live registered source set.");
-    }
-
-    return {
-      ...finding,
-      truthState,
-      blockers: Array.from(new Set(blockers)),
-      citationVerified,
-      sources: referenced.map(visibleSource),
-    };
-  });
+  const research = composeUnverifiedResearchFields({ parsed, checked, jurisdiction, historical });
+  if (!research) {
+    return failClosed(input, "LIVE_RETRIEVAL_UNAVAILABLE", "No usable primary-source text was retrieved. Truth Weaver will not output model-generated legal propositions, dates or procedures.");
+  }
+  const { findings } = research;
 
   const findingStates = findings.map((finding) => finding.truthState);
   const questionHash = await hashSensitiveText(input.question + "\n" + input.facts);
@@ -379,7 +258,7 @@ export async function researchLegalSituationOnServer(input: LegalNavigatorInput)
       retrievedAt: source.retrievedAt,
       currentnessEvidence:
         source.retrieved && source.currentText && !historical
-          ? "Live official current-text source retrieved."
+          ? "Registered current-text source retrieved; legal currentness and applicability remain unverified."
           : null,
     }))
     .sort((a, b) => a.url.localeCompare(b.url));
@@ -401,21 +280,13 @@ export async function researchLegalSituationOnServer(input: LegalNavigatorInput)
   );
 
   return {
-    researchStatus: findings.some((finding) => finding.truthState === "VERIFIED LAW")
-      ? ("VERIFIED_SOURCES" as const)
-      : ("PARTIAL" as const),
+    researchStatus: "PARTIAL" as const,
     generatedAt: new Date().toISOString(),
     model: MODEL,
     jurisdiction,
-    jurisdictionSummary: parsed.jurisdictionSummary,
-    issues: parsed.issues,
-    findings,
+    ...research,
     sources: checked.map(visibleSource),
     books: relevantLegalBooks(input.question),
-    missingFacts: Array.from(new Set([...jurisdiction.missing, ...parsed.missingFacts])),
-    procedureAndDeadlines: parsed.procedureAndDeadlines,
-    options: parsed.options,
-    nextResearch: parsed.nextResearch,
     continuity,
     authority: {
       status: "NON-AUTHORIZING" as const,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { datedLawVersionRequired, registeredLegalSourceUrl, hasConflictingJurisdictionHints } from "@/domain/law";
 
 import { createContinuityMarker, hashSensitiveText } from "./continuity";
 import { relevantLegalBooks } from "./legal-books";
@@ -191,6 +192,15 @@ export function resolveJurisdictionHint(placeRaw: string): JurisdictionResolutio
     };
   }
 
+  if (hasConflictingJurisdictionHints(place)) {
+    return {
+      status: "JURISDICTION UNKNOWN",
+      layers: [],
+      allowedDomains: [],
+      missing: ["Multiple governing systems are named. Specify one jurisdiction or research each separately; do not assume which controls."],
+    };
+  }
+
   if (/philadelphia/i.test(place)) {
     const layers = ["United States (Federal)", "Pennsylvania", "Philadelphia"];
     return { status: "RESOLVED", layers, allowedDomains: domainsFor(...layers), missing: [] };
@@ -206,7 +216,7 @@ export function resolveJurisdictionHint(placeRaw: string): JurisdictionResolutio
     };
   }
 
-  if (/united states|\bu\.?s\.?\b|federal/i.test(place)) {
+  if (/united states|\bu\.?s\.?\b/i.test(place)) {
     const layers = ["United States (Federal)"];
     return {
       status: "PARTIAL",
@@ -283,7 +293,7 @@ export async function createLocalJurisdictionFailClosedResult(input: LegalNaviga
       repo: "jussray/truth-weaver",
       branch: "main",
       codeVersion: "runtime-unbound",
-      researchVersion: "legal-navigator.v1",
+      researchVersion: "legal-navigator.v2",
       normalizedQuestionHash: questionHash,
       jurisdiction: jurisdiction.layers,
       eventDate: input.eventDate || null,
@@ -317,16 +327,7 @@ export async function createLocalJurisdictionFailClosedResult(input: LegalNaviga
 }
 
 export function sourceRegistryForUrl(url: string) {
-  try {
-    const hostname = new URL(url).hostname.toLowerCase();
-    return (
-      OFFICIAL_SOURCE_REGISTRY.find(
-        (entry) => hostname === entry.domain || hostname.endsWith("." + entry.domain),
-      ) ?? null
-    );
-  } catch {
-    return null;
-  }
+  return OFFICIAL_SOURCE_REGISTRY.find(entry => registeredLegalSourceUrl(url, entry.domain)) ?? null;
 }
 
 const modelFindingSchema = z
@@ -366,9 +367,5 @@ export function parseLegalNavigatorModelText(text: string): LegalNavigatorModelO
 }
 
 export function historicalVersionRequired(input: LegalNavigatorInput, now = new Date()): boolean {
-  if (!input.eventDate) return false;
-  const event = new Date(input.eventDate + (input.eventDate.length === 10 ? "T00:00:00Z" : ""));
-  if (Number.isNaN(event.getTime())) return true;
-  const ninetyDays = 90 * 24 * 60 * 60 * 1000;
-  return now.getTime() - event.getTime() > ninetyDays;
+  return datedLawVersionRequired(input.eventDate, input.asOfDate, now);
 }

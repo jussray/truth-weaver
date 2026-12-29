@@ -86,6 +86,7 @@ export function guardFinding(draft: FindingDraft, sources: LegalSource[]) {
   const result = evaluateVerifiedLaw({
     jurisdictionId: draft.jurisdiction_id,
     sources: attached,
+    contrarySources: sources.filter((s) => draft.contrary_source_ids.includes(s.id)),
     citation: draft.citation,
     officialStatusKnown: draft.official_status_known,
     currentnessCheckedAt,
