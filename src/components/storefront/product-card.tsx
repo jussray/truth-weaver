@@ -19,7 +19,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
         <p className="mt-2 line-clamp-3 flex-1 text-sm text-parchment/65">{p.description}</p>
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className="font-semibold text-gold-soft">{retiredSnapshot ? "Use the free explainer" : formatPrice(variant?.price ?? p.priceRange.minVariantPrice)}</span>
-          <button type="button" disabled aria-label="Checkout coming soon" className="rounded-full bg-gold/15 px-4 py-2 text-sm font-bold text-gold-soft disabled:cursor-not-allowed">
+          <button type="button" disabled className="rounded-full bg-gold/15 px-4 py-2 text-sm font-bold text-gold-soft disabled:cursor-not-allowed">
             {retiredSnapshot ? "Retired" : held ? "In development · Not for sale" : "Checkout coming soon"}
           </button>
         </div>
