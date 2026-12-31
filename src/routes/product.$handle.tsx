@@ -109,7 +109,6 @@ function ProductPage() {
               <button
                 type="button"
                 disabled
-                aria-label="Checkout coming soon"
                 className="mt-7 rounded-full bg-gold/15 px-8 py-3 font-bold text-gold-soft disabled:cursor-not-allowed"
               >
                 {retiredSnapshot ? "Retired · Not for sale" : held ? "In development · Not for sale" : "Checkout coming soon"}
