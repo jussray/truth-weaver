@@ -1,22 +1,14 @@
-import { useEffect, useState } from "react";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ShoppingBag } from "lucide-react";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { formatPrice } from "@/lib/shopify";
-import { isStorefrontVariantSellable } from "@/lib/commerce/storefront-launch-guard";
 import { useCartStore } from "@/stores/cart-store";
 
 export function CartDrawer({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
-  const { items, updateQuantity, removeItem, syncCart } = useCartStore();
-  const totalItems = items.reduce((s, i) => s + i.quantity, 0);
-  const total = items.reduce((s, i) => s + parseFloat(i.price.amount) * i.quantity, 0);
-  const currency = items[0]?.price.currencyCode ?? "USD";
-  const containsHeldItems = items.some((i) => !isStorefrontVariantSellable(i.variantId, i.product.node.tags));
-
-  useEffect(() => {
-    if (open) syncCart();
-  }, [open, syncCart]);
+  const { items, clearCart } = useCartStore();
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -31,9 +23,9 @@ export function CartDrawer({ compact = false }: { compact?: boolean }) {
       </SheetTrigger>
       <SheetContent className="flex h-full w-full flex-col border-gold/20 bg-ink text-parchment sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle className="font-serif text-parchment">Your cart</SheetTitle>
+          <SheetTitle className="font-serif text-parchment">Your saved cart</SheetTitle>
           <SheetDescription className="text-parchment/60">
-            {totalItems === 0 ? "Your cart is empty" : `${totalItems} item${totalItems !== 1 ? "s" : ""}`}
+            {totalItems === 0 ? "Your saved cart is empty" : `${totalItems} saved item${totalItems !== 1 ? "s" : ""}`}
           </SheetDescription>
         </SheetHeader>
         {items.length === 0 ? (
@@ -48,29 +40,19 @@ export function CartDrawer({ compact = false }: { compact?: boolean }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{item.product.node.title}</p>
-                    <p className="text-xs text-parchment/55">{item.selectedOptions.map((o) => o.value).join(" • ")}</p>
-                    <p className="font-semibold text-gold-soft">{formatPrice(item.price)}</p>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <button aria-label="Remove" onClick={() => removeItem(item.variantId)} className="text-parchment/50 hover:text-gold"><Trash2 className="h-4 w-4" /></button>
-                    <div className="flex items-center gap-1">
-                      <button aria-label="Decrease" onClick={() => updateQuantity(item.variantId, item.quantity - 1)} className="rounded border border-parchment/20 p-1"><Minus className="h-3 w-3" /></button>
-                      <span className="w-6 text-center text-sm">{item.quantity}</span>
-                      <button aria-label="Increase" onClick={() => updateQuantity(item.variantId, item.quantity + 1)} className="rounded border border-parchment/20 p-1"><Plus className="h-3 w-3" /></button>
-                    </div>
+                    <p className="text-xs text-parchment/55">{item.selectedOptions.map((option) => option.value).join(" • ")}</p>
+                    <p className="text-xs text-parchment/55">Saved display price: {formatPrice(item.price)} · Quantity {item.quantity}</p>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="space-y-4 border-t border-gold/15 pt-4">
-              <div className="flex justify-between text-lg font-semibold">
-                <span>Total</span>
-                <span>{formatPrice({ amount: String(total), currencyCode: currency })}</span>
-              </div>
-              {containsHeldItems ? <p role="status" className="text-sm text-parchment/70">An item is in development and cannot be purchased yet. Remove it to continue.</p> : null}
-              <p role="status" className="text-sm text-parchment/70">
-                Checkout is not available yet. Your cart does not place an order or charge you.
+            <div className="space-y-3 border-t border-gold/15 pt-4">
+              <p data-testid="legacy-cart-notice" role="status" className="text-sm leading-6 text-parchment/70">
+                This is a historical browser-saved cart, not a current quote or order. Shopify checkout is parked. No items can be submitted or charged.
               </p>
+              <button type="button" onClick={clearCart} className="rounded-full border border-parchment/25 px-4 py-2 text-sm text-parchment hover:border-gold/50">
+                Clear saved cart on this device
+              </button>
             </div>
           </>
         )}
