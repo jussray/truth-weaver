@@ -169,11 +169,11 @@ test("JussPay provider status is truthful and Shopify remains preview-only", asy
   await mockShopify(page, false, [item], operations);
   await page.goto("/shop");
 
-  await expect(page.getByTestId("payment-provider-status")).toContainText("JussPay is the payment layer");
-  await expect(page.getByTestId("provider-stripe")).toContainText("Integration present");
-  await expect(page.getByTestId("provider-stripe")).toContainText("Live checkout and paid fulfillment are not verified");
-  await expect(page.getByTestId("provider-paypal")).toContainText("Sandbox only");
-  await expect(page.getByTestId("provider-paypal")).toContainText("production merchant connection");
+  await expect(page.getByTestId("payment-provider-status")).toContainText("JussPay is the intended payment layer");
+  await expect(page.getByTestId("provider-stripe")).toContainText("Source adapter only");
+  await expect(page.getByTestId("provider-stripe")).toContainText("no public shop route calls it");
+  await expect(page.getByTestId("provider-paypal")).toContainText("Unmounted sandbox");
+  await expect(page.getByTestId("provider-paypal")).toContainText("no customer route or entitlement writer uses it");
   await expect(page.getByTestId("provider-shopify")).toContainText("Coming soon");
   await expect(page.getByTestId("provider-shopify")).toContainText("not accepting payments");
 
