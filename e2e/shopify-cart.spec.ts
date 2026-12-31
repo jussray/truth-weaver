@@ -47,7 +47,7 @@ test("published catalog failure preserves planned products and a usable empty ca
   }
   await expect(page.getByTestId("prepared-resource-preview")).toHaveCount(4);
   await page.getByRole("button", { name: "Cart", exact: true }).click();
-  const cart = page.getByRole("dialog", { name: "Your cart" });
+  const cart = page.getByRole("dialog", { name: "Your saved cart" });
   await expect(cart).toContainText("Your saved cart is empty");
   await expect(cart.getByRole("button", { name: /checkout/i })).toHaveCount(0);
 });
