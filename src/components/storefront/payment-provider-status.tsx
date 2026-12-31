@@ -8,7 +8,7 @@ export function PaymentProviderStatus() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-gold">Payments &amp; availability</p>
-          <h2 className="mt-2 font-serif text-2xl text-parchment">JussPay is the payment layer</h2>
+          <h2 className="mt-2 font-serif text-2xl text-parchment">JussPay is the intended payment layer</h2>
         </div>
         <span className="rounded-full border border-gold/35 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-gold-soft">
           Checkout not yet available
@@ -22,19 +22,19 @@ export function PaymentProviderStatus() {
         <article className="rounded-xl border border-parchment/10 bg-ink/45 p-4" data-testid="provider-stripe">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-semibold text-parchment">Stripe</h3>
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-gold-soft">Integration present</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-gold-soft">Source adapter only</span>
           </div>
           <p className="mt-2 text-sm leading-6 text-parchment/65">
-            Truth Weaver has a Stripe checkout adapter and JussPay payment-verification path. Live checkout and paid fulfillment are not verified.
+            A Stripe checkout helper exists in source, but no public shop route calls it. The JussPay paid-proof route is separate; live checkout and fulfillment are not verified.
           </p>
         </article>
         <article className="rounded-xl border border-parchment/10 bg-ink/45 p-4" data-testid="provider-paypal">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-semibold text-parchment">PayPal</h3>
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-gold-soft">Sandbox only</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-gold-soft">Unmounted sandbox</span>
           </div>
           <p className="mt-2 text-sm leading-6 text-parchment/65">
-            A PayPal Orders sandbox adapter is documented in JussPay. A production merchant connection and live payment proof are not verified.
+            A PayPal Orders v2 sandbox adapter exists in JussPay, but no customer route or entitlement writer uses it. No live payment is claimed.
           </p>
         </article>
         <article className="rounded-xl border border-parchment/10 bg-ink/45 p-4" data-testid="provider-shopify">
