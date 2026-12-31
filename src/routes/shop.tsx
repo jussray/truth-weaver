@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { ProductCard } from "@/components/storefront/product-card";
 import { SiteChrome } from "@/components/storefront/site-chrome";
+import { PaymentProviderStatus } from "@/components/storefront/payment-provider-status";
 import { REPORT_OFFERS, publicReportPreview } from "@/lib/commerce/report-catalog";
 import { NOTICE_OFFERS } from "@/lib/notice-offers";
 import { SHOP_CATEGORIES, buildShopQuery, findCategory, type ShopCategory } from "@/lib/shop-categories";
@@ -89,6 +90,8 @@ function ShopPage() {
             <a href="/notice-analyzer" className="rounded-full border border-parchment/25 px-4 py-2 text-parchment hover:border-gold/50">Review a legal notice</a>
           </div>
         </div>
+
+        <PaymentProviderStatus />
 
         <nav aria-label="Store categories" className="mt-8 flex flex-wrap gap-2">
           <a href={area ? `/shop?area=${encodeURIComponent(area)}` : "/shop"} aria-current={!category ? "page" : undefined} className={pill(!category)}>All</a>
