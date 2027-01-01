@@ -2,14 +2,12 @@ import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { ProductCover } from "@/components/storefront/product-cover";
 import { RelatedProducts } from "@/components/storefront/related-products";
 import { SiteChrome } from "@/components/storefront/site-chrome";
 import { fetchProductByHandle, formatPrice } from "@/lib/shopify";
 import { isStorefrontVariantSellable } from "@/lib/commerce/storefront-launch-guard";
-import { useCartStore } from "@/stores/cart-store";
 
 import { REPORT_OFFERS, publicReportPreview, type ReportOffer } from "@/lib/commerce/report-catalog";
 import { NOTICE_OFFERS } from "@/lib/notice-offers";
@@ -42,15 +40,12 @@ function ProductPage() {
   const preview = previews.get(handle);
   // The retired SKU always uses its local page, even if the external catalog still lists it.
   const q = useQuery({ enabled: !preview?.retired, retry: false, queryKey: ["product", handle], queryFn: () => fetchProductByHandle(handle) });
-  const addItem = useCartStore((s) => s.addItem);
-  const isLoading = useCartStore((s) => s.isLoading);
   const [variantIdx, setVariantIdx] = useState(0);
 
   const p = q.data?.node;
   const variant = p?.variants.edges[variantIdx]?.node;
   const held = !!variant && !isStorefrontVariantSellable(variant.id, p?.tags);
   const retiredSnapshot = preview?.retired || variant?.id === "gid://shopify/ProductVariant/68176830562525";
-  const purchasable = !!variant?.availableForSale && !held && !retiredSnapshot;
 
   return (
     <SiteChrome>
@@ -112,16 +107,11 @@ function ProductPage() {
               )}
               <p className="mt-5 whitespace-pre-line leading-7 text-parchment/75">{p.description}</p>
               <button
-                disabled={isLoading || !purchasable}
-                onClick={async () => {
-                  if (!variant || !q.data || !purchasable) return;
-                  const ok = await addItem({ product: q.data, variantId: variant.id, variantTitle: variant.title, price: variant.price, quantity: 1, selectedOptions: variant.selectedOptions });
-                  if (ok) toast.success(`${p.title} added to cart`, { position: "top-center" });
-                  else toast.error(`Couldn't add ${p.title}. Please try again.`, { position: "top-center" });
-                }}
-                className="mt-7 rounded-full bg-gold px-8 py-3 font-bold text-ink disabled:opacity-60"
+                type="button"
+                disabled
+                className="mt-7 rounded-full bg-gold/15 px-8 py-3 font-bold text-gold-soft disabled:cursor-not-allowed"
               >
-                {retiredSnapshot ? "Retired · Not for sale" : held ? "In development · Not for sale" : purchasable ? "Add to cart" : "Sold out"}
+                {retiredSnapshot ? "Retired · Not for sale" : held ? "In development · Not for sale" : "Checkout coming soon"}
               </button>
               <p className="mt-6 text-xs leading-5 text-parchment/50">Educational tool, not legal advice. Governing law is the authority.</p>
             </div>

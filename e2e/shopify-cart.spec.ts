@@ -47,8 +47,8 @@ test("published catalog failure preserves planned products and a usable empty ca
   }
   await expect(page.getByTestId("prepared-resource-preview")).toHaveCount(4);
   await page.getByRole("button", { name: "Cart", exact: true }).click();
-  const cart = page.getByRole("dialog", { name: "Your cart" });
-  await expect(cart).toContainText("Your cart is empty");
+  const cart = page.getByRole("dialog", { name: "Your saved cart" });
+  await expect(cart).toContainText("Your saved cart is empty");
   await expect(cart.getByRole("button", { name: /checkout/i })).toHaveCount(0);
 });
 
@@ -113,7 +113,7 @@ const cartLines = {
   ],
 };
 
-async function mockShopify(page: Page, rejectCart = false, products = [item]) {
+async function mockShopify(page: Page, rejectCart = false, products = [item], operations: string[] = []) {
   await page.route(apiUrl, async (route) => {
     const headers = {
       "access-control-allow-origin": "*",
@@ -129,9 +129,12 @@ async function mockShopify(page: Page, rejectCart = false, products = [item]) {
       query: string;
       variables?: Record<string, unknown>;
     };
+    operations.push(body.query);
     let data: unknown;
     if (body.query.includes("products(")) {
       data = { products: { edges: products } };
+    } else if (body.query.includes("product(handle:")) {
+      data = { product: products[0]?.node ?? null };
     } else if (body.query.includes("cartCreate(")) {
       data = {
         cartCreate: rejectCart
@@ -161,20 +164,27 @@ async function mockShopify(page: Page, rejectCart = false, products = [item]) {
   });
 }
 
-test("a provider-confirmed product can be added without opening checkout", async ({ page }) => {
-  await mockShopify(page);
+test("JussPay provider status is truthful and Shopify remains preview-only", async ({ page }) => {
+  const operations: string[] = [];
+  await mockShopify(page, false, [item], operations);
   await page.goto("/shop");
+
+  await expect(page.getByTestId("payment-provider-status")).toContainText("JussPay is the intended payment layer");
+  await expect(page.getByTestId("provider-stripe")).toContainText("Source adapter only");
+  await expect(page.getByTestId("provider-stripe")).toContainText("no public shop route calls it");
+  await expect(page.getByTestId("provider-paypal")).toContainText("Unmounted sandbox");
+  await expect(page.getByTestId("provider-paypal")).toContainText("no customer route or entitlement writer uses it");
+  await expect(page.getByTestId("provider-shopify")).toContainText("Coming soon");
+  await expect(page.getByTestId("provider-shopify")).toContainText("not accepting payments");
+
   const product = page.locator("[data-product-card]");
   await expect(product).toHaveCount(1);
-  await product.getByRole("button", { name: "Add to cart" }).click();
-  const trigger = page.getByRole("button", { name: "Cart", exact: true });
-  await expect(trigger).toContainText("1");
-  await trigger.click();
-  const cart = page.getByRole("dialog", { name: "Your cart" });
-  await expect(cart).toContainText("Simulated Playwright Product");
-  await expect(cart).toContainText("Checkout is not available yet");
-  await expect(cart.getByRole("button", { name: /checkout/i })).toHaveCount(0);
-  await expect(page).toHaveURL(/\/shop$/);
+  await expect(product.getByRole("button", { name: "Checkout coming soon" })).toBeDisabled();
+  await product.getByRole("link", { name: "View Simulated Playwright Product (not for sale)" }).click();
+  await expect(page.getByRole("button", { name: "Checkout coming soon" })).toBeDisabled();
+
+  expect(operations.some((query) => /cartCreate|cartLinesAdd|cartLinesUpdate|cartLinesRemove|cartAttributesUpdate/.test(query))).toBe(false);
+  await expect(page).toHaveURL(/\/product\/playwright-test-only$/);
 });
 
 test("launch-held products are listed but cannot be added", async ({ page }) => {
