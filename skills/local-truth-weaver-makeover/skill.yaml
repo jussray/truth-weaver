@@ -1,0 +1,17 @@
+name: local_truth_weaver_makeover
+title: Truth Weaver Legal Research Experience Makeover OS
+description: "Modernize legal navigation UX with clear jurisdiction, date, source hierarchy, uncertainty, and accessible proof."
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+operating_mode: product-modernization
+authority: non_authorizing
+kill_switches:
+  - global-founder-stop
+  - repository-stop
+  - project-stop
+  - provider-stop
+  - privacy-security-stop
+  - legal-scope-stop
+  - operation-stop
