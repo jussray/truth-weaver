@@ -1,0 +1,16 @@
+name: local_truth_weaver_superspeed
+title: Truth Weaver Superspeed Research OS
+description: "Accelerate legal source research and citation verification while preserving jurisdiction, dates, and uncertainty."
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+operating_mode: evidence-acceleration
+authority: non_authorizing
+kill_switches:
+  - global-founder-stop
+  - repository-stop
+  - project-stop
+  - privacy-security-stop
+  - legal-scope-stop
+  - operation-stop
