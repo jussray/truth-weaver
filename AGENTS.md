@@ -120,10 +120,10 @@ This extends the existing continuity system; it does not create a parallel OS, a
 - Lawyer services use authenticated functions and column-scoped RLS: no client approval, sharing or payment claims. Draft/test-only release denial and fee-share off are mandatory. Preserve Snapshot buyer access while retiring new sales.
 
 
-## Superthink, Superspeed, and Makeover
+## Public founder OS command identifiers
 
-- `/superthink` runs Question Frame → Authority Map → Uncertainty Redteam → Research Decision.
-- `/superspeed` runs Quickscan → Source Sprint → Parallel Research → Proof.
-- `/makeover` runs Reality → Journey → Trust Design → Build → Browser Proof → Review.
+- `/superthink`: request a strategic review.
+- `/superspeed`: request bounded execution planning and proof review.
+- `/makeover`: request a product-experience review.
 
-Use `skills/local-truth-weaver-superthink`, `skills/local-truth-weaver-superspeed`, and `skills/local-truth-weaver-makeover`. Preserve jurisdiction/date accuracy, primary-source authority, uncertainty, private report access, and the distinction between legal research and legal representation. Truth Weaver is legal research and navigation, not legal representation or tailored professional advice. Governing law, not model output or secondary publication, is authoritative. These modes do not authorize legal decisions, filing, signing, payment, or deployment.
+Detailed tiers, frameworks, prompts, and repository-specific methods remain in the private founder-controlled profile source. If unavailable, remain read-only. Truth Weaver is legal research and navigation, not legal representation or tailored professional advice. Governing law, not model output or secondary publication, is authoritative. No command authorizes legal decisions, filing, signing, payment, or deployment.
