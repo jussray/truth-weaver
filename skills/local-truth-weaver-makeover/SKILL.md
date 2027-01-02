@@ -1,23 +1,20 @@
-# Truth Weaver Legal Research Experience Makeover OS
+---
+name: makeover
+description: Public command registration for product-specific modernization. Detailed operating methods remain private.
+version: 1.0.0
+owner: Juss
+---
 
-## Mission
-Make legal navigation easier to understand by clarifying the question flow, jurisdiction/date capture, source evidence, uncertainty, and next research steps.
+# /makeover
 
-## Tiers
-1. **Reality:** map the current research entrance, question form, source center, results, and report states.
-2. **Journey:** clarify question, jurisdiction, dates, facts, source review, and next action.
-3. **Trust Design:** make source hierarchy, citations, unknowns, coverage gaps, and non-lawyer limitations visible.
-4. **Build:** improve one bounded screen using current components and data contracts.
-5. **Browser Proof:** test desktop/mobile, keyboard, form validation, source navigation, and report states.
-6. **Review:** verify privacy, legal-scope disclaimers, citation truth, and no unsupported paid-delivery claims.
+Public command identifier only.
 
-## Commands
-- `/makeover`
-- `/makeover question-flow`
-- `/makeover jurisdiction`
-- `/makeover source-center`
-- `/makeover report-view`
-- `/makeover proof`
+- Purpose: request product-specific modernization for a stated goal.
+- Private profile: detailed tiers, frameworks, prompts, and repository-specific methods are maintained in the private founder-controlled source.
+- Execution: `executionAllowed: false`.
+- Fallback: if the authorized private profile is unavailable, remain read-only.
+- Authority: no command invocation grants merge, deployment, publication, payment, external communication, or human-impacting decision rights.
+- Stop: founder STOP/revocation takes precedence.
 
-## Authority and killswitches
-Do not make the product look like a law firm or attorney service. Keep the distinction between legal research/navigation and legal representation visible. Do not imply exhaustive coverage, current law, paid report fulfillment, or a guaranteed outcome. Preserve authenticated private-report boundaries and server-only credentials.
+## Definition of done
+The command is discoverable and non-authorizing; private prompts and methods are not included in this public file.
