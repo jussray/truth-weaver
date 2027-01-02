@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 
 const carrier = readFileSync(new URL("../AGENTS.md", import.meta.url), "utf8");
+const osSkills = ['superthink','superspeed','makeover'].map((id) => readFileSync(new URL(`../skills/local-truth-weaver-${id}/SKILL.md`, import.meta.url), 'utf8'));
+const osMetadata = ['superthink','superspeed','makeover'].map((id) => readFileSync(new URL(`../skills/local-truth-weaver-${id}/skill.yaml`, import.meta.url), 'utf8'));
 const compatibilityCarrier = readFileSync(
   new URL("../AGENTS_FOUNDER_INTELLIGENCE.md", import.meta.url),
   "utf8",
