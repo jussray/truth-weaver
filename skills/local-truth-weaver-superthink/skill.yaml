@@ -1,0 +1,16 @@
+name: local_truth_weaver_superthink
+title: Truth Weaver Superthink Legal Navigation OS
+description: "Frame legal questions and organize governing sources, jurisdiction, dates, and uncertainty without claiming legal authority."
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+operating_mode: strategic
+authority: non_authorizing
+kill_switches:
+  - global-founder-stop
+  - repository-stop
+  - project-stop
+  - privacy-security-stop
+  - legal-scope-stop
+  - operation-stop
