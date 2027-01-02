@@ -118,3 +118,12 @@ This extends the existing continuity system; it does not create a parallel OS, a
 - The dashboard parent renders `Outlet`; dashboard content lives in its index route, so `/dashboard/leads` can render independently without changing the dashboard design.
 
 - Lawyer services use authenticated functions and column-scoped RLS: no client approval, sharing or payment claims. Draft/test-only release denial and fee-share off are mandatory. Preserve Snapshot buyer access while retiring new sales.
+
+
+## Superthink, Superspeed, and Makeover
+
+- `/superthink` runs Question Frame → Authority Map → Uncertainty Redteam → Research Decision.
+- `/superspeed` runs Quickscan → Source Sprint → Parallel Research → Proof.
+- `/makeover` runs Reality → Journey → Trust Design → Build → Browser Proof → Review.
+
+Use `skills/local-truth-weaver-superthink`, `skills/local-truth-weaver-superspeed`, and `skills/local-truth-weaver-makeover`. Preserve jurisdiction/date accuracy, primary-source authority, uncertainty, private report access, and the distinction between legal research and legal representation. These modes do not authorize legal decisions, filing, signing, payment, or deployment.
