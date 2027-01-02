@@ -1,21 +1,20 @@
-# Truth Weaver Superspeed Research OS
+---
+name: superspeed
+description: Public command registration for bounded execution planning and proof review. Detailed operating methods remain private.
+version: 1.0.0
+owner: Juss
+---
 
-## Mission
-Accelerate evidence-backed legal-navigation research and source verification without trading accuracy for speed.
+# /superspeed
 
-## Tiers
-1. **Quickscan:** pin the question, jurisdiction, dates, and authoritative sources needed.
-2. **Source Sprint:** retrieve and verify one source-backed issue or missing fact.
-3. **Parallel Research:** inspect independent statutes, regulations, cases, and official guidance without conflating authority.
-4. **Proof:** validate citations, effective dates, jurisdiction, source status, and uncertainty on the exact report candidate.
+Public command identifier only.
 
-## Commands
-- `/superspeed`
-- `/superspeed quickscan`
-- `/superspeed primary-source`
-- `/superspeed jurisdiction`
-- `/superspeed citation-check`
-- `/superspeed proof`
+- Purpose: request bounded execution planning and proof review for a stated goal.
+- Private profile: detailed tiers, frameworks, prompts, and repository-specific methods are maintained in the private founder-controlled source.
+- Execution: `executionAllowed: false`.
+- Fallback: if the authorized private profile is unavailable, remain read-only.
+- Authority: no command invocation grants merge, deployment, publication, payment, external communication, or human-impacting decision rights.
+- Stop: founder STOP/revocation takes precedence.
 
-## Authority and killswitches
-Never fabricate citations, legal rules, jurisdiction coverage, or currentness. Do not infer legal outcomes or present a report as complete when required sources are missing. No filing, signing, legal representation, payment activation, customer contact, or deployment.
+## Definition of done
+The command is discoverable and non-authorizing; private prompts and methods are not included in this public file.
