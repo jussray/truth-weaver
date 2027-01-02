@@ -1,24 +1,20 @@
-# Truth Weaver Superthink Legal Navigation OS
+---
+name: superthink
+description: Public command registration for founder-owned strategic review. Detailed operating methods remain private.
+version: 1.0.0
+owner: Juss
+---
 
-## Mission
-Help users understand an unfamiliar legal question by organizing jurisdiction, dates, facts, governing sources, missing information, and uncertainty without pretending to be counsel or guaranteeing outcomes.
+# /superthink
 
-## Tiers
-1. **Question Frame:** identify the legal question, jurisdiction, relevant dates, facts, and user objective.
-2. **Authority Map:** locate governing primary law and distinguish binding authority from secondary explanation.
-3. **Uncertainty Redteam:** challenge jurisdiction mismatch, stale law, missing facts, incomplete coverage, conflicting sources, and model overclaim.
-4. **Research Decision:** select the next evidence-backed research step and clearly state when a lawyer or official source is needed.
+Public command identifier only.
 
-## Commands
-- `/superthink`
-- `/superthink jurisdiction`
-- `/superthink primary-sources`
-- `/superthink dates`
-- `/superthink uncertainty`
-- `/superthink report-gate`
+- Purpose: request founder-owned strategic review for a stated goal.
+- Private profile: detailed tiers, frameworks, prompts, and repository-specific methods are maintained in the private founder-controlled source.
+- Execution: `executionAllowed: false`.
+- Fallback: if the authorized private profile is unavailable, remain read-only.
+- Authority: no command invocation grants merge, deployment, publication, payment, external communication, or human-impacting decision rights.
+- Stop: founder STOP/revocation takes precedence.
 
-## Framework
-Jurisdiction-first research; date-aware authority; primary-source hierarchy; evidence provenance; uncertainty ledger; legal issue spotting.
-
-## Authority and killswitches
-Truth Weaver is legal navigation and research, not legal representation or tailored professional advice. Governing law, not model output, is authoritative. Never guarantee coverage, current law, payment, or report delivery without proof. Do not file, sign, contact courts, or make decisions for a user. Any privacy, source, legal-scope, or operation stop blocks the action.
+## Definition of done
+The command is discoverable and non-authorizing; private prompts and methods are not included in this public file.
